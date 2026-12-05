@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OOP Quick Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Patrick+Hand&family=Caveat:wght@500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friend's exam notebook, short, sure, a little playful
+   IDEA: a ruled notebook page where every definition gets a highlighter swipe and a ballpoint doodle
+   PICTURE: blue-pen doodles that draw themselves as you scroll, a few you can poke (static counter, diamond, virtual call)
+   COLOUR and TYPE: white ruled paper, blue ballpoint ink, yellow highlighter, red pen for traps; Kalam heads, Patrick Hand body, JetBrains Mono code
+   LAYOUT: one long page, unit by unit; definitions left, doodle right; stacks below 760px */
+:root{color-scheme:light dark;
+--bg:light-dark(#fefefe,#14161b);--ink:light-dark(#1d1e22,#ecebe6);--mut:light-dark(#5c5f69,#a4a7b0);
+--pen:light-dark(#2347b5,#8fb0ff);--hl:light-dark(#ffe45c,#5e5214);--red:light-dark(#c9302c,#ff8a80);
+--rule:light-dark(#e8eef9,#1e222a);--card:light-dark(#ffffff,#1a1d23);--line:light-dark(#d9dfeb,#2c313b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;color:var(--ink);font:18px/1.5 'Patrick Hand',system-ui,sans-serif;overflow-x:clip;
+background:var(--bg) repeating-linear-gradient(to bottom,transparent 0 31px,var(--rule) 31px 32px)}
+h1,h2,h3{font-family:Kalam,'Patrick Hand',cursive;font-weight:700;line-height:1.1;text-wrap:balance;margin:0}
+code,pre{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:14px}
+pre{overflow-x:auto;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0;line-height:1.5}
+code{overflow-wrap:anywhere}
+mark,dt{background:linear-gradient(100deg,transparent 2%,var(--hl) 4%,var(--hl) 96%,transparent 98%) 0 70%/100% 55% no-repeat;color:inherit}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1120px;margin:0 auto}
+svg text{font-family:'Patrick Hand',sans-serif;fill:var(--ink);font-size:15px}
+svg .an{font-family:Caveat,cursive;fill:var(--pen);font-size:19px;font-weight:700}
+svg .rd{fill:var(--red)} svg .mono{font-family:'JetBrains Mono',monospace;font-size:13px}
+.s{fill:none;stroke:var(--pen);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.d{fill:none;stroke:var(--mut);stroke-width:1.6;stroke-dasharray:5 6;stroke-linecap:round}
+.sr{stroke:var(--red)} .fh{fill:var(--hl)} .fc{fill:var(--card)} .fp{fill:var(--pen)}
+.sk{filter:url(#wob)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="wob"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter>
+<marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 9 5 1 9" class="s" style="stroke-width:1.6"/></marker>
+<marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1 9 5 1 9" class="s sr" style="stroke-width:1.6"/></marker>
+</defs></svg>
+
+<style>
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:32px;align-items:center}
+.hero h1{font-size:clamp(38px,6vw,58px)}
+.hero p{font-size:20px;color:var(--mut);max-width:30em;margin:16px 0 0}
+.hero .how{font-family:Caveat,cursive;font-size:22px;color:var(--pen);margin-top:20px}
+.pop{transform-box:fill-box;transform-origin:center;animation:pop .6s cubic-bezier(.3,.7,.2,1.2) both}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.85)}}
+.p1{animation-delay:.6s}.p2{animation-delay:.85s}.p3{animation-delay:1.1s}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band hero" style="padding-bottom:clamp(16px,2vw,28px)"><div class="wrap">
+<div>
+<h1>Object-oriented programming in C++, in doodles</h1>
+<p>All 14 units of the DCAP107 / DCAP404 book on one page: every definition, the rules interviewers ask about, and a sketch for each idea.</p>
+<div class="how">Highlighted word = must-know definition. Red box = interview trap.</div>
+</div>
+<svg viewBox="0 0 520 300" role="img" aria-label="A class is a blueprint; objects are made from it">
+<g class="sk">
+<rect x="20" y="40" width="170" height="200" rx="16" class="s" style="stroke-dasharray:8 7"/>
+<line x1="20" y1="82" x2="190" y2="82" class="s"/>
+<line x1="20" y1="170" x2="190" y2="170" class="s"/>
+<path d="M195 80 C260 60 270 60 300 62" class="s" marker-end="url(#ar)"/>
+<path d="M195 140 C250 140 270 140 300 140" class="s" marker-end="url(#ar)"/>
+<path d="M195 200 C260 220 270 220 300 218" class="s" marker-end="url(#ar)"/>
+</g>
+<text x="105" y="68" text-anchor="middle" style="font-size:18px">class Student</text>
+<text x="38" y="110">name</text><text x="38" y="132">roll</text><text x="38" y="154">marks</text>
+<text x="38" y="198">show()</text><text x="38" y="222">total()</text>
+<text x="105" y="270" text-anchor="middle" class="an">blueprint (no memory yet)</text>
+<g class="pop p1"><rect x="308" y="36" width="190" height="52" rx="14" class="s fc sk"/><text x="324" y="60">s1 · Asha · 12</text><text x="324" y="80" style="font-size:13px;fill:var(--mut)">its own copy of data</text></g>
+<g class="pop p2"><rect x="308" y="114" width="190" height="52" rx="14" class="s fc sk"/><text x="324" y="138">s2 · Ravi · 7</text><text x="324" y="158" style="font-size:13px;fill:var(--mut)">its own copy of data</text></g>
+<g class="pop p3"><rect x="308" y="192" width="190" height="52" rx="14" class="s fc sk"/><text x="324" y="216">s3 · Meera · 3</text><text x="324" y="236" style="font-size:13px;fill:var(--mut)">its own copy of data</text></g>
+<text x="403" y="276" text-anchor="middle" class="an">objects (real memory)</text>
+</svg>
+</div></header>
+
+<style>
+nav.units{position:sticky;top:0;z-index:5;background:var(--bg);border-block:1.5px solid var(--line)}
+nav.units .scroll{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);max-width:1220px;margin:0 auto;scrollbar-width:thin}
+nav.units a{flex:none;color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:10px;font-size:16px;white-space:nowrap}
+nav.units a:hover,nav.units a:focus-visible{background:var(--hl);outline:none}
+@media(max-width:900px){nav.units{position:static}}
+</style>
+<nav class="units" aria-label="Units"><div class="scroll">
+<a href="#u1">1 · OOP basics</a><a href="#u2">2 · Tokens &amp; operators</a><a href="#u3">3 · Functions</a><a href="#u4">4 · Classes</a><a href="#u5">5 · Static &amp; friend</a><a href="#u6">6 · Constructors</a><a href="#u7">7 · Operator overloading</a><a href="#u8">8 · Type conversion</a><a href="#u9">9 · Inheritance</a><a href="#u10">10 · Virtual &amp; polymorphism</a><a href="#u11">11 · Pointers</a><a href="#u12">12 · Console I/O</a><a href="#u13">13 · Files</a><a href="#u14">14 · Templates &amp; errors</a><a href="#qa">Rapid-fire Q&amp;A</a>
+</div></nav>
+
+<style>
+.u{border-bottom:1.5px dashed var(--line)}
+.u .head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;margin-bottom:20px}
+.u .no{font-family:Caveat,cursive;font-size:26px;color:var(--pen);font-weight:700}
+.u h2{font-size:clamp(30px,4vw,42px)}
+.u .gist{flex-basis:100%;margin:4px 0 0;font-size:20px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+dl{margin:0}
+dt{display:inline;font-weight:400;font-size:19px;padding:0 3px}
+dd{margin:2px 0 14px 0}
+figure{margin:0}
+figure svg{width:100%;height:auto;display:block}
+figcaption{font-family:Caveat,cursive;font-size:20px;color:var(--pen);text-align:center;margin-top:4px}
+.trap{margin-top:20px;border:2px solid var(--red);border-radius:14px;padding:12px 16px;background:var(--card)}
+.trap b{font-family:Kalam,cursive;color:var(--red);font-weight:700}
+.trap ul{margin:6px 0 0;padding-left:20px}
+table{border-collapse:collapse;width:100%;background:var(--card);font-size:16px;margin:12px 0}
+th,td{border:1.5px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{font-family:Kalam,cursive;font-weight:700}
+ul.tight{margin:4px 0 14px;padding-left:20px}ul.tight li{margin:2px 0}
+.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:28px}
+.idea{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:start}
+.idea svg{width:44px;height:44px}
+.idea b{font-family:Kalam,cursive;font-size:18px;display:block}
+.idea span{font-size:16px;color:var(--mut);line-height:1.35;display:block}
+.btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+button{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:2px solid var(--pen);border-radius:10px;padding:8px 14px;min-height:44px;cursor:pointer;transition:background-color .15s}
+button:hover{background:var(--hl)}button:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+button[aria-pressed=true]{background:var(--hl)}
+.out{font-family:'JetBrains Mono',monospace;font-size:14px;text-align:center;margin-top:8px;min-height:1.5em}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-family:Kalam,cursive}}
+.anim .u .s{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.2s cubic-bezier(.3,.7,.2,1)}
+.anim .u.on .s{stroke-dashoffset:0}
+.anim .u svg text{opacity:0;transition:opacity .5s .5s}.anim .u.on svg text{opacity:1}
+</style>
+
+<main>
+<!-- UNIT 1 -->
+<section class="band u" id="u1"><div class="wrap">
+<div class="head"><span class="no">Unit 1</span><h2>Review of object-oriented programming</h2>
+<p class="gist">Procedural code is organised around actions. OOP is organised around data and the things that own it.</p></div>
+<div class="grid"><dl>
+<dt>Procedure-oriented programming (POP)</dt><dd>A program is a list of functions. Top-down design, data is global and moves freely between functions. Focus is on <i>what to do</i>. Examples: C, COBOL, FORTRAN. Weak at data security, reuse and modelling the real world.</dd>
+<dt>Object-oriented programming (OOP)</dt><dd>A program is a set of objects that hold data and the functions that work on it. Bottom-up design, data is hidden, objects talk by messages. Focus is on <i>data</i>.</dd>
+<dt>Object-based vs object-oriented</dt><dd>Object-based languages give encapsulation, data hiding, auto init/cleanup and operator overloading, but no inheritance (e.g. Ada). <b>Object-oriented = object-based + inheritance + dynamic binding</b> (C++, Java, Smalltalk). Simula was the first OO language.</dd>
+<dt>Software crisis</dt><dd>As programs grew, software came late, over budget, buggy and hard to maintain. The need to reuse existing code led to OOP.</dd>
+<dt>Software evolution</dt><dd>Machine language → assembly → procedural → structured → object-oriented. Software is developed, not manufactured: study → analysis → design → implementation → maintenance.</dd>
+<dt>Benefits of OOP</dt><dd>Reuse through inheritance, data hiding for security, models the real world, easy to extend and upgrade, many objects can coexist, lower maintenance cost.</dd>
+<dt>Applications</dt><dd>Real-time systems, simulation and modelling, hypertext and hypermedia, decision support systems, OO databases, AI and expert systems, CAD/CAM. OOA, OOD and OOT cover every phase of development.</dd>
+</dl>
+<figure><svg viewBox="0 0 440 300" role="img" aria-label="Procedural: functions share global data. OOP: objects keep data inside and send messages">
+<g class="sk">
+<rect x="18" y="48" width="56" height="32" rx="8" class="s"/><rect x="84" y="48" width="56" height="32" rx="8" class="s"/><rect x="150" y="48" width="56" height="32" rx="8" class="s"/>
+<ellipse cx="112" cy="196" rx="86" ry="36" class="s fh" style="fill-opacity:.55"/>
+<path d="M46 82 L84 164" class="s sr" marker-end="url(#arr)"/><path d="M112 82 L112 158" class="s sr" marker-end="url(#arr)"/><path d="M178 82 L140 164" class="s sr" marker-end="url(#arr)"/>
+<line x1="226" y1="30" x2="226" y2="285" class="d"/>
+<rect x="246" y="48" width="84" height="112" rx="16" class="s fc"/><line x1="246" y1="104" x2="330" y2="104" class="s"/>
+<rect x="340" y="156" width="84" height="112" rx="16" class="s fc"/><line x1="340" y1="212" x2="424" y2="212" class="s"/>
+<path d="M332 120 C360 120 372 130 378 150" class="s" marker-end="url(#ar)"/>
+</g>
+<text x="18" y="28" style="font-size:18px">Procedural</text>
+<text x="46" y="69" text-anchor="middle">f1()</text><text x="112" y="69" text-anchor="middle">f2()</text><text x="178" y="69" text-anchor="middle">f3()</text>
+<text x="112" y="201" text-anchor="middle">global data</text>
+<text x="112" y="262" text-anchor="middle" class="an rd">anyone can change it</text>
+<text x="246" y="28" style="font-size:18px">Object-oriented</text>
+<text x="288" y="82" text-anchor="middle">data</text><text x="288" y="136" text-anchor="middle">functions</text>
+<text x="382" y="190" text-anchor="middle">data</text><text x="382" y="244" text-anchor="middle">functions</text>
+<text x="360" y="108" class="an">message</text>
+<text x="246" y="292" class="an">data stays inside</text>
+</svg><figcaption>top-down functions vs. bottom-up objects</figcaption></figure>
+</div>
+
+<h3 style="margin-top:32px;font-size:26px">The 8 big ideas (memorise these)</h3>
+<div class="ideas">
+<div class="idea"><svg viewBox="0 0 44 44"><rect x="6" y="8" width="32" height="30" rx="8" class="s"/><circle cx="17" cy="21" r="2.5" class="fp"/><circle cx="27" cy="21" r="2.5" class="fp"/><path d="M16 29 q6 4 12 0" class="s"/></svg><div><b><mark>Object</mark></b><span>Basic run-time entity with state (data), behaviour (functions) and identity. Takes memory. A student, an account, a point.</span></div></div>
+<div class="idea"><svg viewBox="0 0 44 44"><rect x="8" y="5" width="28" height="34" rx="4" class="s"/><path d="M14 14h16M14 21h16M14 28h10" class="s"/></svg><div><b><mark>Class</mark></b><span>Blueprint and user-defined type for a group of similar objects. An object is an instance of a class.</span></div></div>
+<div class="idea"><svg viewBox="0 0 44 44"><rect x="13" y="4" width="18" height="36" rx="6" class="s"/><circle cx="22" cy="13" r="3" class="s"/><path d="M18 23h8M18 30h8" class="s"/></svg><div><b><mark>Data abstraction</mark></b><span>Show only the essential features, hide how it works. A remote: you press buttons, never see the circuit.</span></div></div>
+<div class="idea"><svg viewBox="0 0 44 44"><rect x="4" y="14" width="36" height="16" rx="8" class="s"/><path d="M22 14v16" class="s"/><rect x="22" y="15" width="17" height="14" rx="6" class="fh" style="opacity:.8"/></svg><div><b><mark>Encapsulation</mark></b><span>Wrapping data and its functions into one unit, the class. It gives data hiding: outsiders go through member functions.</span></div></div>
+<div class="idea"><svg viewBox="0 0 44 44"><rect x="12" y="3" width="20" height="13" rx="3" class="s"/><rect x="12" y="28" width="20" height="13" rx="3" class="s"/><path d="M22 16v10" class="s" marker-end="url(#ar)"/></svg><div><b><mark>Inheritance</mark></b><span>A class acquires the properties of another class. Gives reuse and an "is-a" hierarchy.</span></div></div>
+<div class="idea"><svg viewBox="0 0 44 44"><circle cx="11" cy="28" r="7" class="s"/><rect x="20" y="21" width="12" height="13" class="s"/><path d="M36 34l5-12 -9 0z" class="s"/><path d="M8 12h28" class="s"/></svg><div><b><mark>Polymorphism</mark></b><span>One name, many forms. Same call, different behaviour by type: draw() on a circle vs a square.</span></div></div>
+<div class="idea"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="16" class="s"/><path d="M22 12v10l7 5" class="s"/></svg><div><b><mark>Dynamic binding</mark></b><span>The code a call runs is chosen at run time, not compile time. Done with virtual functions.</span></div></div>
+<div class="idea"><svg viewBox="0 0 44 44"><rect x="5" y="11" width="34" height="23" rx="3" class="s"/><path d="M5 12l17 13 17-13" class="s"/></svg><div><b><mark>Message passing</mark></b><span>Objects communicate by calling each other's functions: <code>acc.deposit(500)</code> = object + message + information.</span></div></div>
+</div>
+<div class="trap"><b>Interview trap</b><ul>
+<li>Abstraction is a design idea (hide complexity); encapsulation is the mechanism (bundle and hide data in a class).</li>
+<li>C++ is not a "pure" OO language: you can write free functions and globals, and <code>main()</code> lives outside any class.</li></ul></div>
+</div></section>
+
+<!-- UNIT 2 -->
+<section class="band u" id="u2"><div class="wrap">
+<div class="head"><span class="no">Unit 2</span><h2>Beginning with the C++ language</h2>
+<p class="gist">The words of C++ (tokens), the verbs (operators), the flow (control structures) and the C++-only extras.</p></div>
+<div class="grid"><dl>
+<dt>Token</dt><dd>Smallest meaningful unit of a program: keywords, identifiers, constants, strings, operators (plus punctuators).</dd>
+<dt>Keyword</dt><dd>Reserved word with fixed meaning (<code>int class virtual friend new</code>). Cannot be used as a name.</dd>
+<dt>Identifier</dt><dd>Name you give to a variable, function, array or class. Letters, digits and <code>_</code>; cannot start with a digit; case-sensitive; not a keyword.</dd>
+<dt>Constant</dt><dd>A value that never changes while the program runs.</dd>
+<dt>Assignment expression</dt><dd><code>lvalue = rvalue</code>. Chains right to left: <code>a = b = c = 0;</code>. Compound forms: <code>+= -= *= /= %=</code>.</dd>
+<dt>Operators</dt><dd>
+<table class="stack"><thead><tr><th>Kind</th><th>Symbols</th><th>Remember</th></tr></thead><tbody>
+<tr><td>Arithmetic</td><td><code>+ - * / %</code></td><td><code>%</code> needs integers</td></tr>
+<tr><td>Unary</td><td><code>++ -- -</code></td><td>prefix changes first, postfix uses first</td></tr>
+<tr><td>Comparison</td><td><code>&lt; &gt; &lt;= &gt;= == !=</code></td><td>give true / false</td></tr>
+<tr><td>Logical</td><td><code>! &amp;&amp; ||</code></td><td>order: NOT, AND, OR</td></tr>
+<tr><td>Bit-wise</td><td><code>&amp; | ^ ~</code></td><td>work on bits</td></tr>
+<tr><td>Shift</td><td><code>&lt;&lt; &gt;&gt;</code></td><td><code>x&lt;&lt;1</code> doubles, <code>x&gt;&gt;2</code> divides by 4</td></tr>
+<tr><td>Conditional</td><td><code>c ? a : b</code></td><td>the only ternary operator</td></tr>
+</tbody></table></dd>
+<dt>Control structures</dt><dd>Sequence, selection (<code>if</code>, <code>if-else</code>, <code>switch</code>) and loops. <code>for</code> and <code>while</code> are entry-controlled (may run 0 times); <code>do-while</code> is exit-controlled (runs at least once). <code>break</code> leaves a loop, <code>continue</code> skips to the next turn.</dd>
+</dl>
+<div>
+<figure><svg viewBox="0 0 440 140" role="img" aria-label="A statement split into tokens">
+<text x="20" y="54" class="mono" style="font-size:20px">int</text><text x="80" y="54" class="mono" style="font-size:20px">total</text><text x="160" y="54" class="mono" style="font-size:20px">=</text><text x="195" y="54" class="mono" style="font-size:20px">price</text><text x="275" y="54" class="mono" style="font-size:20px">*</text><text x="310" y="54" class="mono" style="font-size:20px">2</text><text x="345" y="54" class="mono" style="font-size:20px">;</text>
+<g class="sk"><path d="M18 66h40M78 66h64M156 66h18M193 66h64M271 66h18M306 66h18M341 66h18" class="s"/>
+<path d="M38 68v12M110 68v38M165 68v12M225 68v38M280 68v12M315 68v38M350 68v12" class="s" style="stroke-width:1.4"/></g>
+<text x="38" y="98" text-anchor="middle" class="an">keyword</text><text x="110" y="124" text-anchor="middle" class="an">identifier</text><text x="165" y="98" text-anchor="middle" class="an">operator</text><text x="225" y="124" text-anchor="middle" class="an">identifier</text><text x="280" y="98" text-anchor="middle" class="an">operator</text><text x="315" y="124" text-anchor="middle" class="an">constant</text><text x="372" y="98" text-anchor="middle" class="an">punctuator</text>
+</svg><figcaption>one statement, seven tokens</figcaption></figure>
+<figure style="margin-top:12px"><svg viewBox="0 0 440 150" role="img" aria-label="A reference is a second name for the same variable">
+<g class="sk"><rect x="170" y="50" width="100" height="60" rx="10" class="s fh" style="fill-opacity:.5"/>
+<path d="M170 64 C140 50 120 44 98 44" class="s"/><rect x="58" y="30" width="40" height="28" rx="6" class="s fc"/>
+<path d="M270 64 C300 50 320 44 342 44" class="s"/><rect x="342" y="30" width="40" height="28" rx="6" class="s fc"/></g>
+<text x="220" y="87" text-anchor="middle" style="font-size:22px">10</text>
+<text x="78" y="50" text-anchor="middle">x</text><text x="362" y="50" text-anchor="middle">r</text>
+<text x="220" y="138" text-anchor="middle" class="mono">int x = 10;  int &amp;r = x;</text>
+</svg><figcaption>reference = one box, two name tags</figcaption></figure>
+</div></div>
+<h3 style="margin:28px 0 8px;font-size:24px">C++ additions over C</h3>
+<div class="grid"><dl>
+<dt>Scope resolution operator <code>::</code></dt><dd>Reaches a global variable hidden by a local one (<code>::x</code>), defines a member function outside its class (<code>void A::show()</code>) and reaches static members (<code>A::count</code>).</dd>
+<dt>Member dereferencing operators</dt><dd><code>::*</code> declares a pointer to a class member, <code>.*</code> uses it through an object, <code>-&gt;*</code> through a pointer to an object.</dd>
+<dt>Memory management operators</dt><dd><code>new</code> allocates on the heap, <code>delete</code> frees it. Better than <code>malloc/free</code>: no cast or <code>sizeof</code>, calls constructors and destructors, can be overloaded.</dd>
+</dl><dl>
+<dt>Declaration anywhere</dt><dd>Variables can be declared right where they are first used, not only at the top of a block.</dd>
+<dt>Dynamic initialisation</dt><dd>A variable can be initialised at run time with an expression: <code>float area = 3.14 * r * r;</code></dd>
+<dt>Reference variable</dt><dd>An alias, another name for an existing variable: <code>int &amp;r = x;</code>. Must be initialised when declared and cannot be changed to refer to something else.</dd>
+</dl></div>
+<div class="trap"><b>Interview trap</b><ul>
+<li><code>a++</code> vs <code>++a</code>: <code>b = a++</code> gives b the old value; <code>b = ++a</code> gives the new one.</li>
+<li>Reference vs pointer: a reference can't be null, can't be reseated and needs no <code>*</code> to use.</li></ul></div>
+</div></section>
+
+<!-- UNIT 3 -->
+<section class="band u" id="u3"><div class="wrap">
+<div class="head"><span class="no">Unit 3</span><h2>Functions in C++</h2>
+<p class="gist">Same name for related jobs, small functions pasted inline, missing arguments filled in for you.</p></div>
+<div class="grid"><dl>
+<dt>main()</dt><dd>Where execution starts. Exactly one per program. Returns <code>int</code> to the operating system (0 = success).</dd>
+<dt>Function prototype</dt><dd>A declaration without a body that tells the compiler the return type and the argument types, so it can check every call: <code>int add(int, int);</code>. Needed when a function is called before it is defined.</dd>
+<dt>Function overloading</dt><dd>Several functions with the same name but different argument lists (number, type or order). The compiler picks one at compile time. A different return type alone is not enough. This is compile-time polymorphism.</dd>
+<dt>Inline function</dt><dd>The compiler pastes the body at each call instead of jumping to it. Saves call overhead for small functions; costs code size. It is only a request: compilers usually ignore it for loops, recursion, <code>static</code> variables, <code>switch</code> or <code>goto</code>. Functions defined inside a class are inline automatically.</dd>
+<dt>Default arguments</dt><dd>Values used when the caller leaves an argument out. Given in the prototype, filled from right to left: <code>float interest(float p, int t = 1, float r = 0.05);</code></dd>
+</dl>
+<div>
+<figure><svg viewBox="0 0 440 200" role="img" aria-label="Function overloading: one name, three argument lists">
+<g class="sk"><rect x="170" y="56" width="104" height="88" rx="14" class="s fh" style="fill-opacity:.45"/>
+<path d="M104 52 L168 80" class="s" marker-end="url(#ar)"/><path d="M110 100 L168 100" class="s" marker-end="url(#ar)"/><path d="M118 148 L168 122" class="s" marker-end="url(#ar)"/>
+<path d="M276 80 L330 52" class="s" marker-end="url(#ar)"/><path d="M276 100 L330 100" class="s" marker-end="url(#ar)"/><path d="M276 122 L330 150" class="s" marker-end="url(#ar)"/>
+<circle cx="356" cy="46" r="16" class="s"/><rect x="340" y="88" width="44" height="26" class="s"/><path d="M340 166 L364 134 L392 166 Z" class="s"/></g>
+<text x="222" y="106" text-anchor="middle" style="font-size:20px">area()</text>
+<text x="20" y="50" class="mono">area(5)</text><text x="20" y="104" class="mono">area(4,6)</text><text x="20" y="156" class="mono">area(3,4,5)</text>
+<text x="222" y="186" text-anchor="middle" class="an">compiler picks by argument list</text>
+</svg></figure>
+<figure style="margin-top:8px"><svg viewBox="0 0 440 110" role="img" aria-label="Inline function body is pasted at the call site">
+<g class="sk"><rect x="10" y="30" width="160" height="40" rx="8" class="s fc"/><rect x="270" y="30" width="160" height="40" rx="8" class="s fc"/>
+<path d="M176 50 C210 20 236 20 264 50" class="s" marker-end="url(#ar)"/></g>
+<text x="90" y="55" text-anchor="middle" class="mono">x = sq(4);</text><text x="350" y="55" text-anchor="middle" class="mono">x = 4*4;</text>
+<text x="220" y="96" text-anchor="middle" class="an">inline: body pasted, no jump</text>
+</svg></figure>
+</div></div>
+<div class="trap"><b>Interview trap</b><ul>
+<li><code>int f(int)</code> and <code>float f(int)</code> do not overload: same arguments, so it's an error.</li>
+<li>Overloading plus default arguments can make a call ambiguous: <code>f(int)</code> and <code>f(int, int = 0)</code> clash on <code>f(5)</code>.</li></ul></div>
+</div></section>
+
+<!-- UNIT 4 -->
+<section class="band u" id="u4"><div class="wrap">
+<div class="head"><span class="no">Unit 4</span><h2>Classes and objects</h2>
+<p class="gist">A class binds data and functions into a new type. Access specifiers decide who may touch what.</p></div>
+<div class="grid"><dl>
+<dt>Class</dt><dd>A user-defined type that binds data members and member functions. Declares four things: data members, member functions, access levels and a tag name.</dd>
+<dt>Member function</dt><dd>A function declared in the class (also called a method). Defined inside the class (inline) or outside with the class name: <code>void Item::show() { }</code>.</dd>
+<dt>Creating objects</dt><dd><code>Item a, b;</code> Each object gets its own copy of data members. Member functions are stored once and shared by all objects.</dd>
+<dt>Accessing members</dt><dd><code>obj.member</code> with an object, <code>ptr-&gt;member</code> with a pointer. Only public members are reachable from outside.</dd>
+<dt>Access specifiers</dt><dd><b>public</b>: anyone. <b>private</b>: only the class's own functions and friends (the default in a class). <b>protected</b>: like private, plus derived classes.</dd>
+<dt>Objects as arguments and return values</dt><dd>Pass by value (a copy) or by reference (the original). A function can also return an object.</dd>
+<dt>Local, nested and empty classes</dt><dd>Local class: defined inside a function. Nested class: defined inside another class. Empty class: no members, but its objects still take 1 byte so each has a unique address.</dd>
+</dl>
+<div>
+<figure><svg viewBox="0 0 440 270" role="img" aria-label="Access specifiers as rooms of a house">
+<g class="sk"><path d="M50 96 L220 22 L390 96" class="s"/><rect x="50" y="96" width="340" height="150" class="s"/>
+<line x1="163" y1="96" x2="163" y2="246" class="s"/><line x1="276" y1="96" x2="276" y2="246" class="s"/>
+<path d="M90 246 v-44 h40 v44" class="s"/><path d="M130 246 l18 -10 v-36 l-18 2" class="s"/>
+<rect x="318" y="196" width="26" height="22" rx="3" class="s fh"/><path d="M323 196 v-8 a8 8 0 0 1 16 0 v8" class="s"/></g>
+<text x="106" y="126" text-anchor="middle" style="font-size:18px">public</text><text x="106" y="148" text-anchor="middle" style="font-size:13px;fill:var(--mut)">anyone</text>
+<text x="220" y="126" text-anchor="middle" style="font-size:18px">protected</text><text x="220" y="148" text-anchor="middle" style="font-size:13px;fill:var(--mut)">class + child classes</text>
+<text x="333" y="126" text-anchor="middle" style="font-size:18px">private</text><text x="333" y="148" text-anchor="middle" style="font-size:13px;fill:var(--mut)">class + friends</text>
+<text x="220" y="266" text-anchor="middle" class="an">the further in, the fewer keys</text>
+</svg></figure>
+<pre>class Item {
+  int code; float price;        // private by default
+public:
+  void getdata(int c, float p);
+  void show() { cout &lt;&lt; code; } // inline
+};
+void Item::getdata(int c, float p) { code = c; price = p; }
+Item a;  a.getdata(1, 9.5);</pre>
+</div></div>
+<div class="trap"><b>Interview trap</b><ul>
+<li>Class vs struct in C++: the only difference is the default access, private for <code>class</code>, public for <code>struct</code>.</li>
+<li>A class declaration uses no memory; memory is allocated when objects are created.</li></ul></div>
+</div></section>
+
+<!-- UNIT 5 -->
+<section class="band u" id="u5"><div class="wrap">
+<div class="head"><span class="no">Unit 5</span><h2>Static members, const and friends</h2>
+<p class="gist">Static = one copy for the whole class. Const = read-only. Friend = an outsider with a key.</p></div>
+<div class="grid"><dl>
+<dt>Static data member</dt><dd>One copy shared by all objects of the class; exists even with zero objects. Declared inside, defined once outside: <code>int Item::count = 0;</code> Zero by default. Used for shared info like a counter.</dd>
+<dt>Static member function</dt><dd>Belongs to the class, not to an object. Can touch only static members, has no <code>this</code> pointer. Call it as <code>Item::showCount();</code> The word <code>static</code> goes only on the declaration.</dd>
+<dt>const</dt><dd>A <code>const</code> variable must be initialised and never changes. A const member function <code>void show() const;</code> promises not to modify data. A const object can call only const functions.</dd>
+<dt>Static object</dt><dd><code>static Item x;</code> is created once, its data starts at zero, and it lives until the program ends.</dd>
+<dt>Friend function</dt><dd>A non-member function given access to private and protected members by declaring it inside the class with <code>friend</code>. Called like a normal function (no <code>obj.</code>), usually takes the object as an argument, can be declared in any section, and can be a friend of several classes.</dd>
+<dt>Friend class</dt><dd><code>friend class B;</code> makes every member function of B a friend of this class.</dd>
+</dl>
+<div>
+<figure><svg viewBox="0 0 440 220" role="img" aria-label="All objects share one static counter">
+<g class="sk"><path d="M180 24 h80 v12 c0 8 10 8 10 20 v40 c0 10 -6 14 -14 14 h-72 c-8 0 -14 -4 -14 -14 v-40 c0 -12 10 -12 10 -20z" class="s fh" style="fill-opacity:.45"/></g>
+<text x="220" y="78" text-anchor="middle" id="cnt" style="font-size:30px">0</text>
+<text x="290" y="54" class="mono">static int count</text>
+<g id="objs"></g>
+<text x="220" y="212" text-anchor="middle" class="an" id="cntnote">press the button to construct objects</text>
+</svg>
+<div class="btns"><button id="mk" type="button">new Item()</button><button id="rs" type="button">Start over</button></div>
+<figcaption>each object adds 1 to the same shared count</figcaption></figure>
+</div></div>
+<div class="trap"><b>Interview trap</b><ul>
+<li>Friend functions are not members, are not inherited and are not called with an object. They do weaken encapsulation, so use them only when needed (e.g. <code>operator&lt;&lt;</code>).</li>
+<li>Static functions can't be <code>const</code> or <code>virtual</code> and can't use <code>this</code>.</li></ul></div>
+</div></section>
+
+<!-- UNIT 6 -->
+<section class="band u" id="u6"><div class="wrap">
+<div class="head"><span class="no">Unit 6</span><h2>Constructors and destructors</h2>
+<p class="gist">A constructor sets an object up the moment it is born; a destructor cleans up the moment it dies.</p></div>
+<div class="grid"><dl>
+<dt>Constructor</dt><dd>Special member function with the same name as the class, no return type (not even void), called automatically when an object is created. Initialises members. Usually public. Can be overloaded and take default arguments. Cannot be virtual, static or inherited.</dd>
+<dt>Destructor</dt><dd><code>~Item()</code>. Same name with a tilde, no arguments, no return type, only one per class (can't be overloaded). Runs automatically when the object goes out of scope or is deleted; frees resources such as <code>new</code> memory. Objects are destroyed in reverse order of creation.</dd>
+<dt>Need for them</dt><dd>So no object is ever used uninitialised, and no memory is leaked when it dies.</dd>
+</dl>
+<div>
+<figure><svg viewBox="0 0 440 170" role="img" aria-label="Object lifetime from constructor to destructor">
+<g class="sk"><path d="M30 70 H410" class="s" marker-end="url(#ar)"/>
+<circle cx="60" cy="70" r="9" class="s fh"/><circle cx="220" cy="70" r="7" class="s"/><circle cx="380" cy="70" r="9" class="s sr"/></g>
+<text x="60" y="40" text-anchor="middle" class="an">born</text><text x="220" y="40" text-anchor="middle" class="an">used</text><text x="380" y="40" text-anchor="middle" class="an rd">dies</text>
+<text x="60" y="104" text-anchor="middle" class="mono">Item a(5);</text><text x="220" y="104" text-anchor="middle" class="mono">a.show();</text><text x="380" y="104" text-anchor="middle" class="mono">}</text>
+<text x="60" y="124" text-anchor="middle" style="font-size:13px;fill:var(--mut)">Item(int) runs</text><text x="380" y="124" text-anchor="middle" style="font-size:13px;fill:var(--mut)">~Item() runs</text>
+<text x="220" y="158" text-anchor="middle">create a → b → c   ·   destroy c → b → a</text>
+</svg></figure>
+</div></div>
+<table class="stack"><thead><tr><th>Kind</th><th>Looks like</th><th>Called when</th></tr></thead><tbody>
+<tr><td>Default</td><td><code>Item()</code></td><td><code>Item a;</code> Compiler writes one only if you write no constructor at all</td></tr>
+<tr><td>Parameterised</td><td><code>Item(int c, float p)</code></td><td><code>Item a(1, 9.5);</code> (implicit) or <code>Item a = Item(1, 9.5);</code> (explicit)</td></tr>
+<tr><td>Default arguments</td><td><code>Item(int c, float p = 0)</code></td><td><code>Item a(1);</code></td></tr>
+<tr><td>Copy</td><td><code>Item(const Item &amp;x)</code></td><td><code>Item b(a);</code> or <code>Item b = a;</code>, passing or returning an object by value</td></tr>
+<tr><td>Dynamic</td><td>uses <code>new</code> inside</td><td>when the size of data is known only at run time, e.g. a string of length n</td></tr>
+<tr><td>Overloaded</td><td>several of the above</td><td>the one matching the arguments</td></tr>
+</tbody></table>
+<pre>class Item { static int alive; public:
+  Item()  { alive++; }   // count objects alive
+  ~Item() { alive--; } };</pre>
+<div class="trap"><b>Interview trap</b><ul>
+<li>A copy constructor must take a <b>reference</b>; by value it would call itself forever.</li>
+<li><code>b = a;</code> on existing objects calls the assignment operator, not the copy constructor.</li>
+<li>The default copy is shallow: with pointer members, two objects share one block and both delete it. Write your own deep copy.</li></ul></div>
+</div></section>
+
+<!-- UNIT 7 -->
+<section class="band u" id="u7"><div class="wrap">
+<div class="head"><span class="no">Unit 7</span><h2>Operator overloading</h2>
+<p class="gist">Teach <code>+</code>, <code>==</code>, <code>&lt;&lt;</code> and friends to work on your own types.</p></div>
+<div class="grid"><dl>
+<dt>Operator overloading</dt><dd>Giving an existing operator an extra meaning for user-defined types with an <code>operator</code> function: <code>return_type operator+(args)</code>. A form of compile-time polymorphism.</dd>
+<dt>Rules</dt><dd><ul class="tight"><li>Only existing operators; you can't invent new ones.</li><li>Precedence, associativity and number of operands don't change (<code>++</code> stays unary).</li><li>At least one operand must be a user-defined type.</li><li>Keep the natural meaning; <code>+</code> that subtracts is legal but confusing.</li><li>Must be a non-static member or a global (often friend) function.</li></ul></dd>
+<dt>Cannot be overloaded</dt><dd><code>.</code> &nbsp;<code>.*</code> &nbsp;<code>::</code> &nbsp;<code>?:</code> &nbsp;<code>sizeof</code> (and <code>#</code>, a preprocessor symbol).</dd>
+<dt>Member functions only</dt><dd><code>=</code> &nbsp;<code>()</code> &nbsp;<code>[]</code> &nbsp;<code>-&gt;</code> can't be friends. The book lists them with the operators that can't be overloaded; precisely, they can be overloaded but only as member functions.</dd>
+<dt>Unary overloading</dt><dd><code>void operator-();</code> as member. Prefix <code>++</code>: <code>operator++()</code>; postfix: <code>operator++(int)</code>, where the dummy <code>int</code> marks postfix.</dd>
+<dt>Binary overloading</dt><dd>Member: <code>Complex operator+(Complex c);</code> so <code>c1 + c2</code> means <code>c1.operator+(c2)</code>. Friend: <code>friend Complex operator+(Complex a, Complex b);</code> Use a friend when the left operand isn't your object, like <code>2 + c</code> or <code>cout &lt;&lt; c</code>.</dd>
+<dt>Strings</dt><dd>Overload <code>+</code> to join two string objects, <code>==</code> or <code>&lt;</code> to compare them.</dd>
+</dl>
+<div>
+<figure><svg viewBox="0 0 440 170" role="img" aria-label="Adding two complex objects with an overloaded plus">
+<g class="sk"><rect x="10" y="30" width="110" height="56" rx="12" class="s fc"/><rect x="160" y="30" width="110" height="56" rx="12" class="s fc"/><rect x="316" y="30" width="114" height="56" rx="12" class="s fh" style="fill-opacity:.5"/></g>
+<text x="65" y="54" text-anchor="middle">c1</text><text x="65" y="76" text-anchor="middle" class="mono">2 + 3i</text>
+<text x="140" y="66" text-anchor="middle" style="font-size:26px">+</text>
+<text x="215" y="54" text-anchor="middle">c2</text><text x="215" y="76" text-anchor="middle" class="mono">1 + 4i</text>
+<text x="293" y="66" text-anchor="middle" style="font-size:26px">=</text>
+<text x="373" y="54" text-anchor="middle">c3</text><text x="373" y="76" text-anchor="middle" class="mono">3 + 7i</text>
+<text x="220" y="124" text-anchor="middle" class="mono">c3 = c1 + c2;  →  c1.operator+(c2)</text>
+<text x="220" y="156" text-anchor="middle" class="an">c1 calls, c2 is the argument</text>
+</svg></figure>
+<table><thead><tr><th>Operator</th><th>As member</th><th>As friend</th></tr></thead><tbody>
+<tr><td>Unary</td><td>0 arguments</td><td>1 argument</td></tr>
+<tr><td>Binary</td><td>1 argument</td><td>2 arguments</td></tr></tbody></table>
+<pre>Complex Complex::operator+(Complex c) {
+  Complex t; t.re = re + c.re; t.im = im + c.im;
+  return t; }</pre>
+</div></div>
+<div class="trap"><b>Interview trap</b><ul>
+<li>Why is <code>operator&lt;&lt;</code> a friend? Its left operand is <code>cout</code> (an <code>ostream</code>), not your object, so it can't be your member.</li></ul></div>
+</div></section>
+
+<!-- UNIT 8 -->
+<section class="band u" id="u8"><div class="wrap">
+<div class="head"><span class="no">Unit 8</span><h2>Type conversion</h2>
+<p class="gist">Three bridges between built-in types and classes, and who builds each one.</p></div>
+<div class="grid"><dl>
+<dt>Implicit conversion</dt><dd>Done automatically by the compiler, e.g. <code>int</code> to <code>float</code> in <code>3 + 2.5</code>.</dd>
+<dt>Explicit conversion (cast)</dt><dd>Ordered by the programmer: <code>(float)x</code> or <code>float(x)</code>. Use carefully, it gets around type checking.</dd>
+<dt>Basic → class</dt><dd>A one-argument constructor. <code>Time(int mins)</code> lets you write <code>Time t = 85;</code></dd>
+<dt>Class → basic</dt><dd>A casting operator (conversion function): <code>operator int() { return mins; }</code>. A member, no return type written, no arguments.</dd>
+<dt>Class → another class</dt><dd><code>a = b;</code> (b is the source). Either a conversion operator in the source class, <code>operator A()</code>, or a one-argument constructor in the destination class, <code>A(B b)</code>. Not both, or the call is ambiguous.</dd>
+</dl>
+<figure><svg viewBox="0 0 440 230" role="img" aria-label="Conversions between basic types and classes">
+<g class="sk"><rect x="16" y="36" width="104" height="48" rx="10" class="s fc"/><rect x="316" y="36" width="108" height="48" rx="10" class="s fc"/><rect x="316" y="166" width="108" height="48" rx="10" class="s fc"/>
+<path d="M124 50 H310" class="s" marker-end="url(#ar)"/><path d="M312 72 H128" class="s" marker-end="url(#ar)"/><path d="M370 88 V160" class="s" marker-end="url(#ar)"/></g>
+<text x="68" y="66" text-anchor="middle">int</text><text x="370" y="66" text-anchor="middle">class Time</text><text x="370" y="196" text-anchor="middle">class Clock</text>
+<text x="218" y="40" text-anchor="middle" class="an">constructor Time(int)</text>
+<text x="218" y="98" text-anchor="middle" class="an">operator int()</text>
+<text x="356" y="126" text-anchor="end" class="an">operator Clock() in Time</text>
+<text x="356" y="150" text-anchor="end" class="an">or Clock(Time) in Clock</text>
+</svg><figcaption>source has the operator, destination has the constructor</figcaption></figure>
+</div>
+<div class="trap"><b>Interview trap</b><ul>
+<li>A one-argument constructor converts silently. Mark it <code>explicit</code> to stop surprise conversions.</li></ul></div>
+</div></section>
+
+<!-- UNIT 9 -->
+<section class="band u" id="u9"><div class="wrap">
+<div class="head"><span class="no">Unit 9</span><h2>Inheritance</h2>
+<p class="gist">Build a new class from an old one: reuse what exists, add or change what differs.</p></div>
+<div class="grid"><dl>
+<dt>Inheritance</dt><dd>One class acquires the properties of another. The old class is the <b>base</b> (parent, super) class, the new one the <b>derived</b> (child, sub) class. <code>class D : public B { };</code> Gives reuse and models "is-a".</dd>
+<dt>Visibility mode</dt><dd>public, protected or private derivation; private is the default for <code>class</code>. Private base members are never directly accessible in the derived class.</dd>
+<dt>Single / multilevel</dt><dd>Single: one base, one derived. Multilevel: A → B → C, where B is the intermediate base.</dd>
+<dt>Multiple / hierarchical</dt><dd>Multiple: one class from two or more bases. Hierarchical: many classes from one base.</dd>
+<dt>Hybrid</dt><dd>A mix of two or more forms, e.g. multilevel + multiple.</dd>
+<dt>Ambiguity (multiple)</dt><dd>Two bases have a member with the same name. Fix with the scope operator: <code>obj.A::show();</code></dd>
+<dt>Multipath (diamond) and virtual base class</dt><dd>D inherits A twice, through B and C, so it holds two copies of A. Declare <code>class B : virtual public A</code> (and C too) so only one shared copy exists.</dd>
+<dt>Overriding</dt><dd>The derived class redefines a base function with the same signature; the derived version hides the base one. Call the base version with <code>B::show()</code>.</dd>
+<dt>Constructors and destructors</dt><dd>Base constructor runs first (in the order the bases are listed, virtual bases before others), then member objects, then the derived body. Destructors run in exactly reverse order. Pass arguments up: <code>D(int a, int b) : B(a) { }</code></dd>
+<dt>Making a private member inheritable</dt><dd>Change it to <code>protected</code>: still hidden from outside, but visible to derived classes.</dd>
+<dt>Containership (nesting)</dt><dd>A class holds an object of another class, a "has-a" relation. The contained objects are constructed before the enclosing one.</dd>
+</dl>
+<div>
+<figure><svg viewBox="0 0 440 220" role="img" aria-label="Five forms of inheritance">
+<g class="sk" id="forms"></g><g id="formsT"></g>
+</svg><figcaption>arrows point from base to derived</figcaption></figure>
+<table><thead><tr><th>Base member</th><th>public derivation</th><th>protected</th><th>private</th></tr></thead><tbody>
+<tr><td>public</td><td>public</td><td>protected</td><td>private</td></tr>
+<tr><td>protected</td><td>protected</td><td>protected</td><td>private</td></tr>
+<tr><td>private</td><td colspan="3">not accessible in the derived class</td></tr></tbody></table>
+<figure style="margin-top:8px"><svg viewBox="0 0 440 240" role="img" aria-label="Diamond problem and virtual base class">
+<g class="sk"><rect x="180" y="14" width="80" height="40" rx="10" class="s fc"/><rect x="80" y="96" width="80" height="40" rx="10" class="s fc"/><rect x="280" y="96" width="80" height="40" rx="10" class="s fc"/><rect x="146" y="178" width="148" height="48" rx="10" class="s fh" style="fill-opacity:.45"/>
+<path d="M200 56 L140 92" class="s" marker-end="url(#ar)"/><path d="M240 56 L300 92" class="s" marker-end="url(#ar)"/><path d="M130 138 L192 174" class="s" marker-end="url(#ar)"/><path d="M310 138 L248 174" class="s" marker-end="url(#ar)"/></g>
+<text x="220" y="39" text-anchor="middle">A</text><text x="120" y="121" text-anchor="middle">B</text><text x="320" y="121" text-anchor="middle">C</text>
+<text x="220" y="199" text-anchor="middle">D</text><text x="220" y="218" text-anchor="middle" id="dcopies" style="font-size:13px">holds 2 copies of A</text>
+<text x="60" y="80" class="an" id="vtag" style="opacity:0">virtual</text><text x="330" y="80" class="an" id="vtag2" style="opacity:0">virtual</text>
+</svg>
+<div class="btns"><button id="vb" type="button" aria-pressed="false">Make B and C virtual</button></div>
+<div class="out" id="dout">d.a  →  error: ambiguous (via B or via C?)</div></figure>
+</div></div>
+<div class="trap"><b>Interview trap</b><ul>
+<li>Overloading = same name, different arguments, same scope, compile time. Overriding = same signature in a derived class; with <code>virtual</code> it's resolved at run time.</li>
+<li>Constructors, destructors, friends and the assignment operator are not inherited.</li></ul></div>
+</div></section>
+
+<!-- UNIT 10 -->
+<section class="band u" id="u10"><div class="wrap">
+<div class="head"><span class="no">Unit 10</span><h2>Virtual functions and polymorphism</h2>
+<p class="gist">A base pointer can aim at any derived object; <code>virtual</code> makes the call follow the object, not the pointer.</p></div>
+<div class="grid"><dl>
+<dt>Polymorphism</dt><dd>One interface, many forms. <b>Compile-time</b> (static): function overloading and operator overloading. <b>Run-time</b> (dynamic): virtual functions.</dd>
+<dt>Early binding</dt><dd>The compiler fixes which function a call runs, from the pointer's type. Fast, but a <code>Shape*</code> always calls <code>Shape::draw()</code>.</dd>
+<dt>Late binding</dt><dd>The function is chosen at run time from the object's real type. Done with virtual functions (under the hood: a table of function pointers per class, the vtable).</dd>
+<dt>Virtual function</dt><dd>A base member declared with <code>virtual</code>. Called through a base pointer or reference, it runs the derived version. Write <code>virtual</code> on the declaration only.</dd>
+<dt>Rules</dt><dd><ul class="tight"><li>Must be a member; can't be static; can be a friend of another class.</li><li>Same prototype in base and derived, or it's just hiding.</li><li>Constructors can't be virtual; destructors can and should be.</li><li>Works only through pointers or references.</li></ul></dd>
+<dt>Pure virtual function</dt><dd>A "do-nothing" function with no body in the base: <code>virtual void draw() = 0;</code></dd>
+<dt>Abstract class</dt><dd>A class with at least one pure virtual function. You can't create its objects, only pointers and references to it. It exists to be a base. A derived class that doesn't override every pure function is abstract too.</dd>
+</dl>
+<figure><svg viewBox="0 0 440 230" role="img" aria-label="Base pointer pointing at a derived object">
+<g class="sk"><rect x="16" y="92" width="96" height="46" rx="10" class="s fh" style="fill-opacity:.45"/>
+<rect x="280" y="22" width="140" height="62" rx="12" class="s fc"/><rect x="280" y="146" width="140" height="62" rx="12" class="s fc"/>
+<circle cx="306" cy="53" r="13" class="s"/><rect x="294" y="164" width="26" height="26" class="s"/></g>
+<path id="parrow" d="M114 112 C190 100 220 60 274 54" class="s" marker-end="url(#ar)"/>
+<text x="64" y="120" text-anchor="middle" class="mono">Shape *p</text>
+<text x="330" y="50">Circle</text><text x="330" y="72" class="mono" style="font-size:12px">draw()</text>
+<text x="330" y="174">Square</text><text x="330" y="196" class="mono" style="font-size:12px">draw()</text>
+</svg>
+<div class="btns"><button id="pc" type="button" aria-pressed="true">p = &amp;circle</button><button id="ps" type="button" aria-pressed="false">p = &amp;square</button><button id="pv" type="button" aria-pressed="true">virtual: on</button></div>
+<div class="out" id="pout">p-&gt;draw()  →  Circle::draw()</div>
+<figcaption>switch virtual off to see early binding</figcaption></figure>
+</div>
+<pre>class Shape { public: virtual void draw() = 0; virtual ~Shape() {} };  // abstract
+class Circle : public Shape { public: void draw() { cout &lt;&lt; "circle"; } };
+Shape *p = new Circle;  p-&gt;draw();  delete p;   // "circle", then ~Circle, ~Shape</pre>
+<div class="trap"><b>Interview trap</b><ul>
+<li>Why a virtual destructor? <code>delete p</code> through a base pointer without it runs only <code>~Shape()</code>, leaking the derived part.</li>
+<li>Can an abstract class have a constructor and data? Yes. It just can't be instantiated.</li></ul></div>
+</div></section>
+
+<!-- UNIT 11 -->
+<section class="band u" id="u11"><div class="wrap">
+<div class="head"><span class="no">Unit 11</span><h2>Pointers and dynamic memory</h2>
+<p class="gist">A pointer is a variable that holds an address. <code>&amp;</code> gets an address, <code>*</code> follows one.</p></div>
+<div class="grid"><dl>
+<dt>Pointer</dt><dd>A variable that stores the memory address of another variable: <code>type *name;</code> e.g. <code>int *p = &amp;x;</code></dd>
+<dt>&amp; and *</dt><dd><code>&amp;x</code> is the address of x. <code>*p</code> is the value at the address in p (dereference).</dd>
+<dt>Initialisation</dt><dd>Always point at the right type, and initialise. An uninitialised (wild) pointer can crash the program; use <code>NULL</code> or <code>nullptr</code> when there's nothing yet.</dd>
+<dt>Pointer arithmetic</dt><dd><code>p + 1</code> moves by <code>sizeof(type)</code> bytes, not 1. Allowed: <code>++ -- + int</code>, subtracting two pointers, comparing. Not allowed: adding, multiplying or dividing two pointers.</dd>
+<dt>Pointers and arrays</dt><dd>An array name is the address of its first element: <code>a[i] == *(a + i)</code>. An array of pointers (e.g. of strings) saves memory over a 2-D array.</dd>
+<dt>Pointer to pointer</dt><dd>Holds the address of a pointer: <code>int **pp = &amp;p;</code> so <code>**pp == x</code>.</dd>
+<dt>Pointers and functions</dt><dd>Call by value copies; call by reference or by pointer works on the original. A function can return a pointer (never to its own local variable).</dd>
+<dt>Pointer to function</dt><dd>Stores a function's address, used for callbacks: <code>int (*fp)(int, int) = add; fp(2, 3);</code></dd>
+<dt>new and delete</dt><dd>Allocate on the heap at run time and free it: <code>int *a = new int[n]; … delete[] a;</code> Forgetting delete = memory leak. If new fails it throws <code>bad_alloc</code>; <code>new (nothrow)</code> returns <code>NULL</code> instead.</dd>
+<dt>this pointer</dt><dd>A hidden pointer, passed to every non-static member function, holding the address of the object that called it. Used for <code>this-&gt;x = x;</code> and to return <code>*this</code> for chaining.</dd>
+</dl>
+<figure><svg viewBox="0 0 440 200" role="img" aria-label="x, a pointer to x, and a pointer to that pointer in memory">
+<g class="sk"><rect x="20" y="70" width="110" height="52" rx="8" class="s fh" style="fill-opacity:.45"/><rect x="165" y="70" width="110" height="52" rx="8" class="s fc"/><rect x="310" y="70" width="110" height="52" rx="8" class="s fc"/>
+<path d="M200 66 C180 26 110 26 84 64" class="s" marker-end="url(#ar)"/><path d="M345 66 C325 26 255 26 229 64" class="s" marker-end="url(#ar)"/></g>
+<text x="75" y="103" text-anchor="middle" style="font-size:22px">25</text><text x="220" y="103" text-anchor="middle" class="mono">1000</text><text x="365" y="103" text-anchor="middle" class="mono">2000</text>
+<text x="75" y="142" text-anchor="middle">x</text><text x="220" y="142" text-anchor="middle">p</text><text x="365" y="142" text-anchor="middle">pp</text>
+<text x="75" y="160" text-anchor="middle" style="font-size:13px;fill:var(--mut)">at 1000</text><text x="220" y="160" text-anchor="middle" style="font-size:13px;fill:var(--mut)">at 2000</text><text x="365" y="160" text-anchor="middle" style="font-size:13px;fill:var(--mut)">at 3000</text>
+<text x="220" y="190" text-anchor="middle" class="mono">*p == 25    **pp == 25    p == &amp;x</text>
+</svg><figcaption>follow the arrows, one * per hop</figcaption></figure>
+</div>
+<div class="trap"><b>Interview trap</b><ul>
+<li><code>new</code>/<code>delete</code> vs <code>malloc</code>/<code>free</code>: new is an operator, knows the type and size, needs no cast and runs constructors; mixing them (new + free) is undefined.</li>
+<li><code>delete</code> for one object, <code>delete[]</code> for an array. Dangling pointer = pointer to memory already freed.</li></ul></div>
+</div></section>
+
+<!-- UNIT 12 -->
+<style>.flow circle{animation:flow 2.4s linear infinite}.flow circle:nth-child(2){animation-delay:-.8s}.flow circle:nth-child(3){animation-delay:-1.6s}
+@keyframes flow{from{transform:translateX(0);opacity:0}15%{opacity:1}85%{opacity:1}to{transform:translateX(96px);opacity:0}}</style>
+<section class="band u" id="u12"><div class="wrap">
+<div class="head"><span class="no">Unit 12</span><h2>Console I/O</h2>
+<p class="gist">Every input and output in C++ is a stream of bytes, so the keyboard, the screen and files all work the same way.</p></div>
+<div class="grid"><dl>
+<dt>Stream</dt><dd>A sequence of bytes flowing between a source (producer) and a sink (consumer). An input stream brings data into the program; an output stream sends it out. The iostream library is C++'s object-oriented version of this idea.</dd>
+<dt>Predefined streams</dt><dd><code>cin</code> (keyboard), <code>cout</code> (screen), <code>cerr</code> (errors, unbuffered), <code>clog</code> (errors, buffered). <code>&gt;&gt;</code> is extraction (input), <code>&lt;&lt;</code> is insertion (output).</dd>
+<dt>Stream class hierarchy</dt><dd><code>ios</code> is the base (format state); <code>istream</code> and <code>ostream</code> derive from it; <code>iostream</code> inherits both; <code>streambuf</code> provides the buffer. The <code>_withassign</code> versions give <code>cin</code> and <code>cout</code>.</dd>
+<dt>Unformatted I/O</dt><dd><code>get(ch)</code> reads one character (spaces too), <code>put(ch)</code> writes one, <code>getline(buf, n)</code> reads a whole line, <code>write(buf, n)</code> writes n characters. Simplest, fastest and most compact, but least portable.</dd>
+<dt>Formatted I/O (ios functions)</dt><dd><code>width(n)</code> field width, <code>precision(n)</code> digits after the point, <code>fill(c)</code> padding character, <code>setf()</code> / <code>unsetf()</code> flags like left alignment.</dd>
+<dt>Manipulators</dt><dd>Functions used inside <code>&lt;&lt;</code> (from <code>&lt;iomanip&gt;</code>): <code>endl</code>, <code>setw(n)</code>, <code>setprecision(n)</code>, <code>setfill(c)</code>, <code>setiosflags()</code>, <code>resetiosflags()</code>, <code>dec hex oct</code>. You can write your own: <code>ostream&amp; tab(ostream&amp; o) { return o &lt;&lt; '\t'; }</code></dd>
+</dl>
+<div>
+<figure><svg viewBox="0 0 440 130" role="img" aria-label="Bytes flowing from keyboard to program to screen">
+<g class="sk"><rect x="6" y="44" width="92" height="44" rx="10" class="s fc"/><rect x="174" y="40" width="92" height="52" rx="12" class="s fh" style="fill-opacity:.45"/><rect x="342" y="44" width="92" height="44" rx="10" class="s fc"/>
+<path d="M98 60 H174 M98 72 H174 M266 60 H342 M266 72 H342" class="s"/></g>
+<g class="flow"><circle cx="90" cy="66" r="3.5" class="fp"/><circle cx="90" cy="66" r="3.5" class="fp"/><circle cx="90" cy="66" r="3.5" class="fp"/></g>
+<g class="flow" transform="translate(168 0)"><circle cx="90" cy="66" r="3.5" class="fp"/><circle cx="90" cy="66" r="3.5" class="fp"/><circle cx="90" cy="66" r="3.5" class="fp"/></g>
+<text x="52" y="71" text-anchor="middle">keyboard</text><text x="220" y="71" text-anchor="middle">program</text><text x="388" y="71" text-anchor="middle">screen</text>
+<text x="136" y="40" text-anchor="middle" class="mono">cin &gt;&gt;</text><text x="304" y="40" text-anchor="middle" class="mono">cout &lt;&lt;</text>
+<text x="220" y="120" text-anchor="middle" class="an">bytes in, bytes out</text>
+</svg></figure>
+<figure style="margin-top:8px"><svg viewBox="0 0 440 180" role="img" aria-label="Stream class hierarchy">
+<g class="sk"><rect x="170" y="14" width="100" height="36" rx="8" class="s fh" style="fill-opacity:.45"/><rect x="70" y="76" width="100" height="36" rx="8" class="s fc"/><rect x="270" y="76" width="100" height="36" rx="8" class="s fc"/><rect x="170" y="134" width="100" height="36" rx="8" class="s fc"/><rect x="330" y="14" width="100" height="36" rx="8" class="s" style="stroke-dasharray:5 5"/>
+<path d="M196 52 L136 74" class="s" marker-end="url(#ar)"/><path d="M244 52 L304 74" class="s" marker-end="url(#ar)"/><path d="M130 114 L194 132" class="s" marker-end="url(#ar)"/><path d="M310 114 L246 132" class="s" marker-end="url(#ar)"/><path d="M328 32 H274" class="d"/></g>
+<text x="220" y="37" text-anchor="middle" class="mono">ios</text><text x="120" y="99" text-anchor="middle" class="mono">istream</text><text x="320" y="99" text-anchor="middle" class="mono">ostream</text><text x="220" y="157" text-anchor="middle" class="mono">iostream</text><text x="380" y="37" text-anchor="middle" class="mono">streambuf</text>
+<text x="60" y="160" class="an">get getline read</text><text x="300" y="160" class="an">put write</text>
+</svg></figure>
+</div></div>
+<pre>cout &lt;&lt; setw(8) &lt;&lt; setfill('*') &lt;&lt; fixed &lt;&lt; setprecision(2) &lt;&lt; 3.14159;   // ****3.14</pre>
+<div class="trap"><b>Interview trap</b><ul>
+<li><code>cin &gt;&gt; s</code> stops at the first space; use <code>getline</code> for a full line.</li>
+<li><code>setw</code> applies only to the next item; <code>setprecision</code> and <code>setfill</code> stay until changed.</li></ul></div>
+</div></section>
+
+<!-- UNIT 13 -->
+<section class="band u" id="u13"><div class="wrap">
+<div class="head"><span class="no">Unit 13</span><h2>Working with files</h2>
+<p class="gist">A file is just another stream: open it, read or write, close it.</p></div>
+<div class="grid"><dl>
+<dt>File stream classes</dt><dd>From <code>&lt;fstream&gt;</code>: <code>ifstream</code> reads, <code>ofstream</code> writes, <code>fstream</code> does both. <code>filebuf</code> and <code>fstreambase</code> sit underneath.</dd>
+<dt>Opening a file</dt><dd>With the constructor, <code>ofstream out("data.txt");</code> or with <code>open()</code>, <code>out.open("data.txt", ios::app);</code>. A file stays closed on disk until a program opens it.</dd>
+<dt>File modes</dt><dd><code>ios::in</code> read · <code>ios::out</code> write · <code>ios::app</code> add at the end · <code>ios::ate</code> open and go to the end · <code>ios::trunc</code> empty it first · <code>ios::binary</code> binary · <code>ios::nocreate</code> fail if missing · <code>ios::noreplace</code> fail if it exists. Combine with <code>|</code>: <code>ios::in | ios::out</code>.</dd>
+<dt>Reading and writing</dt><dd>Characters: <code>get()</code> / <code>put()</code>. Text: <code>&gt;&gt;</code> / <code>&lt;&lt;</code>. Blocks of binary data: <code>read((char*)&amp;obj, sizeof obj)</code> / <code>write(...)</code>.</dd>
+<dt>Appending</dt><dd>Open with <code>ios::app</code>; new data always goes after the old.</dd>
+<dt>Processing and closing</dt><dd><code>eof()</code> returns true at end of file; loop <code>while (in.get(ch))</code>. <code>close()</code> flushes and releases the file.</dd>
+<dt>File pointers</dt><dd>Get pointer (reading) and put pointer (writing). Move with <code>seekg()</code> / <code>seekp()</code>, ask where with <code>tellg()</code> / <code>tellp()</code>.</dd>
+<dt>Text vs binary file</dt><dd>Text: readable characters, conversions on newlines. Binary: raw bytes exactly as in memory; smaller, faster, best for saving objects and structures with read/write.</dd>
+<dt>File systems</dt><dd>How the OS organises files on disk (e.g. FAT, NTFS, ext). C++ sees every file simply as a sequence of bytes.</dd>
+<dt>Command-line arguments</dt><dd><code>int main(int argc, char *argv[])</code>. <code>argc</code> = number of words typed, <code>argv[0]</code> = program name, <code>argv[1]…</code> = the arguments.</dd>
+</dl>
+<div>
+<figure><svg viewBox="0 0 440 200" role="img" aria-label="Program writes to and reads from a file">
+<g class="sk"><rect x="16" y="66" width="110" height="64" rx="12" class="s fh" style="fill-opacity:.45"/>
+<ellipse cx="370" cy="54" rx="52" ry="14" class="s"/><path d="M318 54 V146 C318 166 422 166 422 146 V54" class="s"/>
+<path d="M130 82 C200 60 250 60 312 74" class="s" marker-end="url(#ar)"/><path d="M312 122 C250 140 200 140 132 116" class="s" marker-end="url(#ar)"/></g>
+<text x="71" y="103" text-anchor="middle">program</text><text x="370" y="110" text-anchor="middle">data.txt</text>
+<text x="220" y="56" text-anchor="middle" class="mono">ofstream  &lt;&lt;  write()</text><text x="220" y="156" text-anchor="middle" class="mono">ifstream  &gt;&gt;  read()</text>
+<text x="220" y="190" text-anchor="middle" class="an">fstream does both</text>
+</svg></figure>
+<pre>ofstream out("marks.txt");      // open
+out &lt;&lt; "Asha " &lt;&lt; 91 &lt;&lt; endl;   // write
+out.close();                     // close
+ifstream in("marks.txt"); string n; int m;
+while (in &gt;&gt; n &gt;&gt; m) cout &lt;&lt; n &lt;&lt; m;</pre>
+</div></div>
+<div class="trap"><b>Interview trap</b><ul>
+<li><code>ios::app</code> always writes at the end; <code>ios::ate</code> starts at the end but lets you seek back and write anywhere.</li>
+<li>Always check <code>if (!in)</code> after opening: the file may not exist.</li></ul></div>
+</div></section>
+
+<!-- UNIT 14 -->
+<section class="band u" id="u14"><div class="wrap">
+<div class="head"><span class="no">Unit 14</span><h2>Templates, errors and concurrent objects</h2>
+<p class="gist">Write the code once for any type; then learn to find what went wrong.</p></div>
+<div class="grid"><dl>
+<dt>Template</dt><dd>A generic blueprint the compiler fills in for each type it is used with (generic programming). Overloading needs one copy per type; a template needs one definition.</dd>
+<dt>Function template</dt><dd><code>template &lt;class T&gt; T maxOf(T a, T b) { return a &gt; b ? a : b; }</code> then <code>maxOf(3, 7)</code>, <code>maxOf(2.5, 1.0)</code>.</dd>
+<dt>Class template</dt><dd>Layout and operations for a whole family of classes: <code>template &lt;class T&gt; class Stack { T a[10]; … };</code> used as <code>Stack&lt;int&gt; s;</code></dd>
+<dt>typename</dt><dd>Same as <code>class</code> in a template parameter list. Also tells the compiler that a name that depends on T is a type.</dd>
+<dt>Template specialisation</dt><dd>A hand-written version for one specific type when the generic body doesn't fit: <code>template &lt;&gt; … maxOf&lt;char*&gt;(…)</code></dd>
+<dt>Point of instantiation</dt><dd>The place where the compiler first generates real code for a template with a given type. If the definition isn't visible there, it's an error.</dd>
+<dt>Errors</dt><dd><b>Syntax</b> (compile time, easy to fix), <b>execution / run-time</b> (crash or wrong state while running), <b>logical</b> (runs fine, wrong answer; hardest to find).</dd>
+<dt>Debugging techniques</dt><dd><b>Error isolation</b>: comment out parts until the error disappears. <b>Tracing</b>: print markers to see how far the program gets. <b>Watch values</b>: show a variable's value continuously. <b>Breakpoints</b>: pause at a line. <b>Stepping</b>: run one instruction at a time.</dd>
+<dt>Concurrent OO systems</dt><dd>Objects that run at the same time, like bank clerks serving customers in parallel. Active objects schedule the requests they receive. Since objects are independent, OO maps well to parallel and distributed machines.</dd>
+</dl>
+<figure><svg viewBox="0 0 440 220" role="img" aria-label="One template produces code for many types">
+<g class="sk"><path d="M20 70 H200 V150 H20 Z" class="s fh" style="fill-opacity:.45"/>
+<path d="M204 96 C250 60 270 50 290 46" class="s" marker-end="url(#ar)"/><path d="M204 110 H290" class="s" marker-end="url(#ar)"/><path d="M204 124 C250 160 270 170 290 174" class="s" marker-end="url(#ar)"/>
+<rect x="296" y="28" width="130" height="36" rx="8" class="s fc"/><rect x="296" y="92" width="130" height="36" rx="8" class="s fc"/><rect x="296" y="156" width="130" height="36" rx="8" class="s fc"/></g>
+<text x="110" y="100" text-anchor="middle" class="mono">template &lt;class T&gt;</text><text x="110" y="124" text-anchor="middle" class="mono">T maxOf(T, T)</text>
+<text x="361" y="51" text-anchor="middle" class="mono">maxOf&lt;int&gt;</text><text x="361" y="115" text-anchor="middle" class="mono">maxOf&lt;double&gt;</text><text x="361" y="179" text-anchor="middle" class="mono">maxOf&lt;char&gt;</text>
+<text x="110" y="184" text-anchor="middle" class="an">one mould, many types</text>
+</svg><figcaption>the compiler stamps out each version on first use</figcaption></figure>
+</div>
+<div class="trap"><b>Interview trap</b><ul>
+<li>Templates are resolved at compile time, so they cost no run-time speed, but each type used adds code (code bloat).</li>
+<li>A template body must work for the types you use; <code>maxOf</code> on two <code>char*</code> compares addresses, hence specialisation.</li></ul></div>
+</div></section>
+
+<!-- Q&A -->
+<style>.qa{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.qa div{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 16px}
+.qa b{font-family:Kalam,cursive;display:block;font-size:18px;margin-bottom:2px}.qa span{font-size:17px}
+footer{text-align:center;color:var(--mut);font-size:15px;padding:24px 16px 40px}</style>
+<section class="band" id="qa"><div class="wrap">
+<div class="head" style="margin-bottom:20px"><h2 style="font-size:clamp(30px,4vw,42px)">Rapid-fire interview Q&amp;A</h2></div>
+<div class="qa">
+<div><b>What are the four pillars?</b><span>Abstraction, encapsulation, inheritance, polymorphism.</span></div>
+<div><b>Class vs object?</b><span>Class = blueprint/type, no memory. Object = an instance with its own data in memory.</span></div>
+<div><b>Overloading vs overriding?</b><span>Same name, different arguments, compile time vs. same signature in derived class, run time with virtual.</span></div>
+<div><b>Compile-time vs run-time polymorphism?</b><span>Function and operator overloading vs. virtual functions via base pointers.</span></div>
+<div><b>Can a constructor be virtual?</b><span>No. The object's type isn't known yet while it's being built. Destructors can be virtual.</span></div>
+<div><b>Why is a copy constructor's argument a reference?</b><span>Passing by value would need a copy, which calls the copy constructor again, forever.</span></div>
+<div><b>Abstract class?</b><span>Has at least one pure virtual function (<code>= 0</code>); can't be instantiated.</span></div>
+<div><b>What is <code>this</code>?</b><span>Pointer to the object that called the member function. Not available in static functions.</span></div>
+<div><b>Static member?</b><span>One copy shared by all objects; static functions touch only static members.</span></div>
+<div><b>Friend function?</b><span>Non-member with access to private data, declared with <code>friend</code> inside the class.</span></div>
+<div><b>Diamond problem?</b><span>Two copies of the top base via two paths; fixed with <code>virtual</code> base classes.</span></div>
+<div><b>new vs malloc?</b><span>new is an operator, type-safe, no cast, calls the constructor; throws on failure.</span></div>
+<div><b>Inline function?</b><span>Body pasted at the call site; a request the compiler may ignore.</span></div>
+<div><b>Pointer vs reference?</b><span>Pointer can be null and re-pointed; reference is a fixed alias that must be initialised.</span></div>
+<div><b>Which operators can't be overloaded?</b><span><code>. .* :: ?: sizeof</code></span></div>
+<div><b>Order of constructors in inheritance?</b><span>Base first, then members, then derived. Destructors in reverse.</span></div>
+<div><b>Early vs late binding?</b><span>Function chosen at compile time from the pointer type vs. at run time from the object type.</span></div>
+<div><b>Template vs overloading?</b><span>Template: one body, any type. Overloading: a separate body per type.</span></div>
+</div>
+</div></section>
+</main>
+<footer>Quick notes built from the LPU textbook "Object-oriented Programming" (DCAP107/DCAP404), units 1–14. Doodles drawn for this page.</footer>
+
+<script>
+{
+for(const c of document.querySelectorAll('.stack td')){let i=0,q=c;while(q=q.previousElementSibling)i+=q.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}
+const svgNS='http://www.w3.org/2000/svg';
+const el=(t,a,p)=>{const e=document.createElementNS(svgNS,t);for(const k in a)e.setAttribute(k,a[k]);if(/\bs\b/.test(a.class||''))e.setAttribute('pathLength',1);if(p)p.appendChild(e);return e};
+
+// inheritance forms
+const F=document.getElementById('forms'),FT=document.getElementById('formsT');
+const box=(x,y,l)=>{el('rect',{x:x-14,y:y-11,width:28,height:22,rx:5,class:'s fc'},F);const t=el('text',{x,y:y+5,'text-anchor':'middle'},FT);t.textContent=l};
+const arr=(x1,y1,x2,y2)=>el('path',{d:`M${x1} ${y1} L${x2} ${y2}`,class:'s','marker-end':'url(#ar)'},F);
+const forms=[
+ {cx:44,name:'single',b:[[0,40,'A'],[0,130,'B']],e:[[0,40,0,130]]},
+ {cx:132,name:'multilevel',b:[[0,25,'A'],[0,85,'B'],[0,145,'C']],e:[[0,25,0,85],[0,85,0,145]]},
+ {cx:220,name:'multiple',b:[[-24,40,'A'],[24,40,'B'],[0,130,'C']],e:[[-24,40,0,130],[24,40,0,130]]},
+ {cx:308,name:'hierarchical',b:[[0,40,'A'],[-24,130,'B'],[24,130,'C']],e:[[0,40,-24,130],[0,40,24,130]]},
+ {cx:396,name:'hybrid',b:[[0,25,'A'],[-22,85,'B'],[22,85,'C'],[0,145,'D']],e:[[0,25,-22,85],[0,25,22,85],[-22,85,0,145],[22,85,0,145]]}];
+for(const f of forms){
+ for(const [x1,y1,x2,y2] of f.e){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;
+  const k1=Math.abs(uy)>.5?13/Math.abs(uy):16,k2=k1+3;
+  arr(f.cx+x1+ux*k1,y1+uy*k1,f.cx+x2-ux*k2,y2-uy*k2)}
+ for(const [x,y,l] of f.b)box(f.cx+x,y,l);
+ const t=el('text',{x:f.cx,y:200,'text-anchor':'middle',class:'an'},FT);t.textContent=f.name}
+
+// static counter
+const objs=document.getElementById('objs'),cnt=document.getElementById('cnt'),note=document.getElementById('cntnote');let n=0;
+document.getElementById('mk').addEventListener('click',()=>{
+ if(n>=7){note.textContent='7 objects, still just one count';return}
+ n++;const x=40+(n-1)*60;
+ el('path',{d:`M${x} 150 Q${(x+220)/2} 130 220 112`,class:'d'},objs);
+ el('circle',{cx:x,cy:164,r:16,class:'s fc'},objs);
+ const t=el('text',{x,y:169,'text-anchor':'middle'},objs);t.textContent='o'+n;
+ cnt.textContent=n;note.textContent='count = '+n+' for every object'});
+document.getElementById('rs').addEventListener('click',()=>{n=0;objs.innerHTML='';cnt.textContent='0';note.textContent='press the button to construct objects'});
+
+// diamond
+const vb=document.getElementById('vb');
+vb.addEventListener('click',()=>{const on=vb.getAttribute('aria-pressed')!=='true';vb.setAttribute('aria-pressed',on);
+ vb.textContent=on?'Remove virtual':'Make B and C virtual';
+ document.getElementById('dcopies').textContent=on?'holds 1 shared copy of A':'holds 2 copies of A';
+ for(const id of ['vtag','vtag2'])document.getElementById(id).style.opacity=on?1:0;
+ document.getElementById('dout').textContent=on?'d.a  →  fine: only one A inside D':'d.a  →  error: ambiguous (via B or via C?)'});
+
+// virtual dispatch
+let tgt='Circle',virt=true;const pc=document.getElementById('pc'),ps=document.getElementById('ps'),pv=document.getElementById('pv'),pa=document.getElementById('parrow'),po=document.getElementById('pout');
+const upd=()=>{pa.setAttribute('d',tgt==='Circle'?'M114 112 C190 100 220 60 274 54':'M114 118 C190 130 220 172 274 177');
+ pc.setAttribute('aria-pressed',tgt==='Circle');ps.setAttribute('aria-pressed',tgt==='Square');pv.setAttribute('aria-pressed',virt);pv.textContent='virtual: '+(virt?'on':'off');
+ po.textContent='p->draw()  →  '+(virt?tgt+'::draw()  (late binding)':'Shape::draw()  (early binding)')};
+pc.addEventListener('click',()=>{tgt='Circle';upd()});ps.addEventListener('click',()=>{tgt='Square';upd()});pv.addEventListener('click',()=>{virt=!virt;upd()});upd();
+
+// draw-on as sections scroll in
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!reduce&&'IntersectionObserver' in window){
+ document.querySelectorAll('.u svg .s').forEach(e=>e.setAttribute('pathLength',1));
+ document.documentElement.classList.add('anim');
+ const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}},{rootMargin:'0px 0px -15% 0px'});
+ document.querySelectorAll('.u').forEach(s=>io.observe(s));
+ // anything already in view at load
+ setTimeout(()=>document.querySelectorAll('.u').forEach(s=>{if(s.getBoundingClientRect().top<innerHeight)s.classList.add('on')}),50);
+}
+}
+</script>
+</body>
+</html>
