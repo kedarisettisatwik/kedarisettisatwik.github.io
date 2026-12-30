@@ -30,7 +30,10 @@ button,select{cursor:pointer}
 svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 :focus-visible{outline:2px solid var(--accent-ink);outline-offset:2px}
 ::placeholder{color:var(--muted);opacity:1}
-form[inert]{opacity:.85}
+
+/* thin vertical scrollbars, no horizontal ones; a shaded edge marks a table that continues sideways */
+::-webkit-scrollbar{width:6px;height:0}::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}::-webkit-scrollbar-thumb:hover{background:var(--edge)}::-webkit-scrollbar-track{background:transparent}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:var(--line) transparent}.scroll,.board{scrollbar-width:none}}
 
 /* controls */
 .btn,.ico,.nav,.f,.in,.chip,.card,.tabs button{transition:background-color .14s var(--ease),border-color .14s var(--ease),color .14s var(--ease)}
@@ -77,7 +80,7 @@ select.chip:hover{border-color:var(--line);background-image:var(--chev)}
 .moved{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 
 /* tables */
-.scroll{overflow-x:auto}.t{width:100%;border-collapse:separate;border-spacing:0}
+.scroll{overflow-x:auto;background:linear-gradient(90deg,transparent,var(--sheet) 70%) right/32px 100% no-repeat local,linear-gradient(270deg,var(--press),transparent) right/14px 100% no-repeat scroll}.t{width:100%;border-collapse:separate;border-spacing:0}
 .t th{font-weight:500;text-align:left;color:var(--muted);border-bottom:1px solid var(--line);padding:0 16px 0 0;height:36px;white-space:nowrap}
 .t th .link{color:inherit;min-height:28px}.t th .link:hover,.t th[aria-sort=ascending] .link,.t th[aria-sort=descending] .link{color:var(--ink)}
 .t td{border-bottom:1px solid var(--rule);padding:12px 16px 12px 0;vertical-align:middle}.t td.mut,.t td .mut{white-space:nowrap}
@@ -92,7 +95,7 @@ select.chip:hover{border-color:var(--line);background-image:var(--chev)}
 /* column menu */
 .veil{position:fixed;inset:0;z-index:6}.veil.dim{background:var(--dim)}
 .pop{position:fixed;z-index:7;width:304px;max-height:min(480px,calc(100dvh - 16px));overflow-y:auto;background:var(--sheet);border:1px solid var(--line);border-radius:12px;box-shadow:var(--float);padding:16px;display:flex;flex-direction:column;gap:12px}
-.pop h2{font-size:14px;line-height:20px}.pop .check{min-height:32px}.pair2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.picks{display:flex;flex-direction:column}
+.pop h2{font-size:14px;line-height:20px}.pop .check{min-height:32px}.pair2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.picks{display:flex;flex-direction:column}.picks:empty{display:none}.when{display:flex;align-items:center;gap:8px;min-height:36px}.when+.when{margin-top:-8px}.when .in{width:56px;text-align:center}
 .colors{display:flex;align-items:center;gap:4px}.colors>span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.sw{width:24px;height:24px;padding:0;border:4px solid var(--sheet);border-radius:8px;background:var(--c)}.sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
 
 /* analysis */
@@ -115,10 +118,19 @@ select.chip:hover{border-color:var(--line);background-image:var(--chev)}
 .empty{padding:40px 0;display:flex;flex-direction:column;gap:16px;align-items:flex-start;max-width:52ch;color:var(--ink)}
 
 /* dashboard */
-.wide{max-width:1120px;margin:0 auto}.home{margin-top:32px;display:flex;flex-direction:column;gap:44px}
+.wide{max-width:1120px}.home{margin-top:32px;display:flex;flex-direction:column;gap:44px}
 .home .filters{margin:12px 0}
 .day{display:grid;grid-template-columns:168px minmax(0,1fr);border-top:1px solid var(--line)}.day h3{padding:12px 0}
 .day li{display:grid;grid-template-columns:52px minmax(0,1fr) 120px;gap:4px 12px;padding:12px 0;align-items:center}.day li>div:nth-child(2){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:4px 16px;align-items:center}.day li+li{border-top:1px solid var(--rule)}
+
+/* reminders and counts */
+.reminders td{padding-block:4px;height:45px}.reminders td:first-child{width:32%}.reminders td:nth-child(2){width:20%}.reminders td:nth-child(3){width:16%}.rnotes{min-width:180px;white-space:pre-line;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}.rnotes.full{display:block}.more{color:var(--accent-ink);min-height:24px}.more[hidden]{display:none}.reminders .done .link:not(.more){text-decoration:line-through;color:var(--muted)}
+.count{display:flex;align-items:center;gap:4px;margin-left:-8px}.count .ghost{width:64px;font-weight:600;text-align:center;appearance:textfield}.count .ghost::-webkit-inner-spin-button{display:none}
+.tally{display:flex;flex-wrap:wrap;gap:4px 0;margin:0 0 16px;color:var(--ink)}.tally b{font-weight:600}.tally>span{margin-left:12px;padding-left:12px;border-left:1px solid var(--line)}
+
+/* meetings */
+.meets td:first-child{width:200px}.rep{margin-left:8px;vertical-align:-2px;color:var(--muted)}tr.mut .link{color:var(--muted)}
+.when3{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:12px}.few{width:56px;text-align:center}.dows{display:flex;flex-wrap:wrap;gap:4px}.dows .f:not([aria-pressed=true]){border-color:var(--line)}textarea.long{min-height:160px}.modal .tabs{align-self:flex-start}
 
 /* board */
 .board{margin-top:16px;display:flex;gap:12px;align-items:stretch;overflow-x:auto;padding-bottom:12px}
@@ -128,18 +140,19 @@ select.chip:hover{border-color:var(--line);background-image:var(--chev)}
 .card select.chip{align-self:flex-start;border-color:var(--rule);background-image:var(--chev);margin-left:0}
 
 /* form template */
-.build{max-width:780px;display:flex;flex-direction:column;gap:28px;padding-top:24px}.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.build{display:grid;grid-template-columns:minmax(0,780px) 280px;gap:40px 56px;align-items:start;padding-top:24px}.build-form{display:flex;flex-direction:column;gap:28px}.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
 .fld{display:flex;flex-direction:column;gap:8px}.fld>label:first-child{font-weight:500;color:var(--ink)}
-.build ol{margin-top:8px;border-top:1px solid var(--line)}.build li{padding:12px 0;border-bottom:1px solid var(--rule);display:flex;flex-direction:column;gap:12px}
+.build-form ol{margin-top:8px;border-top:1px solid var(--line)}.build-form li{padding:12px 0;border-bottom:1px solid var(--rule);display:flex;flex-direction:column;gap:12px}
+.order{margin-top:16px;display:flex;flex-direction:column;gap:4px;user-select:none}.order li{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 12px 4px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);color:var(--ink);cursor:grab}.order li:hover{border-color:var(--edge)}.order li.held{border-color:var(--accent);background:var(--wash);cursor:grabbing}.order .ico{touch-action:none;cursor:inherit}.order span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .frow{display:grid;grid-template-columns:minmax(0,1fr) 148px auto;gap:8px;align-items:center}.frow>div{display:flex;align-items:center}.frow .check{margin:0 8px}
 .opt.chip{display:inline-flex;align-items:center;padding:0 0 0 2px;max-width:none;border:1px solid var(--line);border-radius:8px}.opt .ghost{width:120px;color:inherit;background:none}.opt .ico{width:28px;height:28px;color:inherit}
 
 /* note */
-.note{max-width:700px;margin:0 auto}.note h1{font-size:32px;line-height:40px;margin:28px 0 8px}.note .ghost{margin-left:-9px}.note .ghost:hover{background:none}
+.note{max-width:700px}.note h1{font-size:32px;line-height:40px;margin:28px 0 8px}.note .ghost{margin-left:-9px}.note .ghost:hover{background:none}
 .note textarea{font:400 19px/31px var(--read);min-height:560px;resize:none;display:block;field-sizing:content}.note .ghost:focus-visible{outline:0}.note h1 .ghost:focus-visible{background:var(--raise)}
 
-/* record box and form preview */
-.panel{width:424px;flex:none;background:var(--sheet);border-left:1px solid var(--rule);overflow-y:auto;padding:24px 28px 40px}
+/* record box */
+.panel{background:var(--sheet);overflow-y:auto}
 .modal{position:fixed;inset:0;z-index:8;margin:auto;width:min(560px,calc(100% - 32px));height:fit-content;max-height:calc(100dvh - 48px);border:0;border-radius:16px;box-shadow:var(--float);padding:0 28px 28px}.modal .ptop{position:sticky;top:0;z-index:1;background:var(--sheet);padding:24px 0 16px;margin:0}
 .split{width:min(920px,calc(100% - 32px));display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 40px;align-items:start}.split .ptop{grid-column:1/-1}.split .log{margin:0;padding:0;border:0}
 .ptop{display:flex;align-items:flex-start;gap:12px;margin-bottom:24px}.ptop>div{flex:1;min-width:0}.ptop h2{font-size:20px;line-height:26px}.ptop p{margin-top:4px}
@@ -153,15 +166,15 @@ select.chip:hover{border-color:var(--line);background-image:var(--chev)}
 .toast span{margin-right:8px}.toast button{background:none;border:0;border-radius:6px;color:inherit;font-weight:500;padding:8px 12px}.toast button:hover{background:var(--ink-2)}.toast button:focus-visible{outline-color:currentColor}
 @keyframes rise{from{opacity:0;transform:translate(-50%,8px)}}
 
-@media(max-width:1180px){.panel:not(.modal){display:none}}
 @media(max-width:900px){
 .app{flex-direction:column;height:auto;min-height:100vh}.side{width:auto;border-right:0;border-bottom:1px solid var(--rule);padding:8px 12px;overflow:visible}
 .brand{padding:0 0 0 8px}.menu{display:inline-flex}.pages{display:none}.side.open .pages{display:flex;padding-bottom:12px}
 .main{padding:20px 16px 72px;overflow:visible}.head h1{flex-basis:100%}
 .day{grid-template-columns:minmax(0,1fr)}.day h3{padding:12px 0 0}.day li{grid-template-columns:44px minmax(0,1fr)}.day li>.mut:last-child{grid-column:2}.day li>div:nth-child(2){grid-template-columns:minmax(0,1fr)}
 .frow{grid-template-columns:minmax(0,1fr)}.frow .check{margin:0 auto 0 0}.search,.search .in{width:100%}.push{margin-left:0}.bar.push{width:100%}}
+@media(max-width:1180px){.build{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:720px){.split{grid-template-columns:minmax(0,1fr)}.split .log{margin-top:32px}}
-@media(max-width:560px){.modal{width:100%;height:100%;max-height:none;border-radius:0;padding:0 16px 32px}}
+@media(max-width:560px){.when3{grid-template-columns:1fr 1fr}.when3>:first-child{grid-column:1/-1}.modal{width:100%;height:100%;max-height:none;border-radius:0;padding:0 16px 32px}}
 @media(pointer:coarse){.btn,.f,.nav,.in,.filters .sm,.tabs button,select.chip,.check{min-height:44px}.ico,.opt .ico{width:44px;height:44px}.mini{width:32px}.sw{width:32px;height:32px}select.chip{background-image:var(--chev)}.search svg{top:14px}.link{min-height:32px}.in,.ghost{font-size:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -186,9 +199,12 @@ select.chip:hover{border-color:var(--line);background-image:var(--chev)}
 <div><h2>Notes</h2><button class="ico" @click="newNote" aria-label="New note"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg></button></div>
 <template each="p in notes"><button class="nav" @click="p.open" :aria-current="p.current"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2.5h10v11H3zM5.5 6h5M5.5 8.5h5M5.5 11H8"/></svg><span>{{p.name}}</span></button></template>
 </div>
+<div class="group">
+<div><h2>Meetings</h2><button class="ico" @click="newMeeting" aria-label="New meeting"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg></button></div>
+<button class="nav" @click="goMeetings" :aria-current="calCurrent"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5h11v10h-11zM2.5 6.5h11M5.5 2v3M10.5 2v3"/></svg><span>Calendar</span></button>
+</div>
 <div class="foot">
 <template if="saveFailed"><p class="err" role="alert">This browser is blocking storage. Changes last until you close the page.</p></template>
-<button class="link" @click="reset">Reset sample data</button>
 </div>
 </div>
 </nav>
@@ -197,6 +213,15 @@ select.chip:hover{border-color:var(--line);background-image:var(--chev)}
 <template if="isHome"><div class="wide">
 <div class="head"><h1>Dashboard</h1><button class="btn" @click="newNote">New note</button><button class="btn pri" @click="newTable">New table</button></div>
 <div class="home">
+<section>
+<div class="bar"><h2>Reminders</h2><button class="btn push" @click="newReminder">Add reminder</button></div>
+<template if="noReminders"><p class="mut" style="margin-top:12px">No reminders yet. Add one to keep a message in view, count something or tick something off.</p></template>
+<template if="hasReminders"><div class="scroll"><table class="t reminders"><thead><tr><th scope="col">Reminder</th><th scope="col">Track</th><th scope="col">Due</th><th scope="col">Notes</th></tr></thead>
+<tbody><template each="k in reminders"><tr :class="k.cls"><td><button class="link" @click="k.open" title="Edit">{{k.text}}</button></td>
+<td><template if="k.isNumber"><div class="count"><button class="ico" @click="k.less" :aria-label="k.lessLabel"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9"/></svg></button><input class="ghost num" type="number" step="any" :value="k.n" @change="k.setN" :aria-label="k.nLabel"><button class="ico" @click="k.more" :aria-label="k.moreLabel"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg></button><span class="mut num">{{k.goal}}</span></div></template>
+<template if="k.isTick"><label class="check"><input type="checkbox" :checked="k.done" @change="k.tick" :aria-label="k.tickLabel">{{k.answer}}</label></template></td>
+<td><span :class="k.dueCls">{{k.late}}{{k.due}}</span></td><td><p :class="k.ncls">{{k.notes}}</p><button class="link more" @click="k.expand" :aria-expanded="k.full" :aria-label="k.moreAria">{{k.moreText}}</button></td></tr></template></tbody></table></div></template>
+</section>
 <section>
 <h2>Your pages</h2>
 <div class="scroll"><table class="t">
@@ -208,16 +233,25 @@ select.chip:hover{border-color:var(--line);background-image:var(--chev)}
 <section>
 <h2>What you did</h2>
 <div class="filters" role="group" aria-label="Filter your actions">
-<template each="a in homeActs"><button class="f" :aria-pressed="a.on" @click="a.pick">{{a.label}}</button></template>
+<template each="a in homeActs"><button class="f" :aria-pressed="a.on" @click="a.pick">{{a.label}} <span class="num">{{a.n}}</span></button></template>
 <select class="in sm" aria-label="Period" :value="hrange" @change="setHrange"><template each="r in ranges"><option :value="r.id">{{r.label}}</option></template></select>
 </div>
+<template if="hasTally"><p class="tally"><b class="num">{{tally.label}} {{tally.n}}</b><template each="g in tally.pages"><span><span class="num">{{g.n}}</span> {{g.name}}</span></template></p></template>
 <template each="d in feed"><div class="day"><h3>{{d.day}}</h3>
 <ol><template each="e in d.items"><li><span class="num mut">{{e.time}}</span><div><button class="link" @click="e.open">{{e.title}}</button><div class="moved"><span>{{e.what}}</span><template if="e.b"><template if="e.a"><span :class="e.ac">{{e.a}}</span><span>to</span></template><span :class="e.bc">{{e.b}}</span></template></div></div><span class="mut">{{e.page}}</span></li></template></ol>
 </div></template>
-<template if="feedEmpty"><p class="empty">No matching actions in this period. Try a longer period or another action.</p></template>
+<template if="feedEmpty"><p class="empty">Nothing here for this period. What you create, edit and resolve is listed here.</p></template>
 </section>
 </div>
 </div></template>
+
+<template if="isMeetings">
+<div class="head"><h1>Meetings</h1><button class="btn pri" @click="newMeeting"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg>New meeting</button></div>
+<div class="bar"><button class="btn" @click="toToday">Today</button><button class="ico" @click="prev" aria-label="Previous day"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m10 3-5 5 5 5"/></svg></button><button class="ico" @click="next" aria-label="Next day"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button><h2 aria-live="polite">{{dayTitle}}</h2><input class="in sm push" type="date" aria-label="Go to date" :value="day" @change="pickDay"></div>
+<template if="hasMeetings"><div class="scroll" style="margin-top:12px"><table class="t meets"><thead><tr><th scope="col">Time</th><th scope="col">Title</th></tr></thead>
+<tbody><template each="m in meetings"><tr :class="m.cls"><td class="num">{{m.time}}</td><td><button class="link" @click="m.open">{{m.title}}</button><template if="m.repeats"><svg class="rep" width="14" height="14" viewBox="0 0 16 16" role="img" aria-label="Repeats"><path d="M3 7.5A5 5 0 0 1 12 5M13 8.5A5 5 0 0 1 4 11M12.5 2v3.5H9M3.5 14v-3.5H7"/></svg></template></td></tr></template></tbody></table></div></template>
+<template if="noMeetings"><p class="empty">No meetings on this day.</p></template>
+</template>
 
 <template if="isTable">
 <div class="head">
@@ -294,6 +328,7 @@ select.chip:hover{border-color:var(--line);background-image:var(--chev)}
 <template if="noMatch"><p class="empty">No rows match these filters. Clear them, or try a longer period.</p></template>
 
 <template if="isForm"><div class="build">
+<div class="build-form">
 <p>This is the card that opens when you select New record. Each field is also a column in the table.</p>
 <div class="pair">
 <div class="fld"><label for="ft">Card heading</label><input id="ft" class="in" :value="form.title" @input="setFormTitle"></div>
@@ -318,6 +353,12 @@ select.chip:hover{border-color:var(--line);background-image:var(--chev)}
 </li></template></ol>
 <button class="btn" style="margin-top:16px" @click="addField">Add field</button>
 </section>
+</div>
+<section>
+<h2>Column order</h2>
+<p class="mut">Drag a name to move that column in the table. The record box keeps the order under Fields.</p>
+<ol class="order" @pointerdown="dragOrder"><template each="k in order"><li :class="k.cls"><button class="ico mini" :aria-label="k.aria" @keydown="k.key"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5h10M3 10.5h10"/></svg></button><span>{{k.label}}</span></li></template></ol>
+</section>
 </div></template>
 </template>
 
@@ -328,13 +369,37 @@ select.chip:hover{border-color:var(--line);background-image:var(--chev)}
 </div></template>
 </main>
 
-<template if="isModal"><div class="veil dim" @click="closePanel"></div></template>
-<template if="hasPanel">
-<aside :class="panelCls" :role="panelRole" :aria-modal="isModal" :ref="panelRef" :aria-label="panelTitle">
+<template if="hasPanel"><div class="veil dim" @click="closePanel"></div>
+<aside :class="panelCls" role="dialog" aria-modal="true" :ref="panelRef" :aria-label="panelTitle">
 <div class="ptop">
-<div><template if="isPreview"><p class="mut">Live preview</p></template><h2>{{panelTitle}}</h2><p class="mut">{{panelIntro}}</p></div>
-<template if="canClose"><button class="ico" @click="closePanel" aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 3.5 9 9M12.5 3.5l-9 9"/></svg></button></template>
+<div><h2>{{panelTitle}}</h2><p class="mut">{{panelIntro}}</p></div>
+<button class="ico" @click="closePanel" aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 3.5 9 9M12.5 3.5l-9 9"/></svg></button>
 </div>
+
+<template if="isRemind"><form @submit="saveDraft" novalidate>
+<div class="fld"><div class="tabs" role="group" aria-label="Type of reminder"><template each="o in cardKinds"><button type="button" :aria-pressed="o.on" @click="o.pick">{{o.label}}</button></template></div><p class="mut">{{kindHint}}</p></div>
+<div class="fld"><label for="rt">{{textLabel}}</label><input id="rt" class="in" :value="d.text" @input="setText" :aria-invalid="errs.title"><template if="errs.title"><p class="err" role="alert">Write something for the reminder.</p></template></div>
+<template if="isCount"><div class="pair2"><div class="fld"><label for="rn">Number now</label><input id="rn" class="in" type="number" step="any" :value="d.n" @input="setCount"></div><div class="fld"><label for="rg">Goal <span class="mut" style="font-weight:400">Optional</span></label><input id="rg" class="in" type="number" min="0" step="any" :value="d.goal" @input="setGoal"></div></div></template>
+<div class="pair2"><div class="fld"><label for="rd">Date <span class="mut" style="font-weight:400">Optional</span></label><input id="rd" class="in" type="date" :value="d.date" @input="setDate"></div><div class="fld"><label for="rh">Time <span class="mut" style="font-weight:400">Optional</span></label><input id="rh" class="in" type="time" :value="d.time" @input="setTime"></div></div>
+<template if="errs.date"><p class="err" role="alert">Pick a date to go with the time.</p></template>
+<div class="fld"><label for="ro">Notes</label><textarea id="ro" class="in" :value="d.notes" @input="setNotes"></textarea></div>
+<template if="calm"><div class="bar"><button class="btn pri" type="submit">Save</button><template if="canDelete"><button class="btn" type="button" @click="deleteDraft">Delete reminder</button></template></div></template>
+<template if="ask"><div class="bar" role="alert"><span>You have unsaved changes.</span><button class="btn pri" type="submit">Save</button><button class="btn" type="button" @click="discard">Discard</button></div></template>
+</form></template>
+
+<template if="isMeet"><form @submit="saveDraft" novalidate>
+<template if="scoped"><div class="tabs" role="group" aria-label="What to edit"><button type="button" :aria-pressed="isOne" @click="pickOne">This meeting</button><button type="button" :aria-pressed="isAll" @click="pickAll">Whole series</button></div></template>
+<div class="fld"><label for="mt">Title</label><input id="mt" class="in" :value="d.title" @input="setTitle" :aria-invalid="errs.title"><template if="errs.title"><p class="err" role="alert">Give the meeting a title.</p></template></div>
+<div class="when3"><div class="fld"><label for="md">{{dateLabel}}</label><input id="md" class="in" type="date" :value="d.date" @input="setDate" :aria-invalid="errs.date"></div><div class="fld"><label for="mf">From</label><input id="mf" class="in" type="time" :value="d.from" @input="setFrom" :aria-invalid="errs.time"></div><div class="fld"><label for="mo">To</label><input id="mo" class="in" type="time" :value="d.to" @input="setTo" :aria-invalid="errs.time"></div></div>
+<template if="errs.date"><p class="err" role="alert">Pick a date.</p></template><template if="errs.time"><p class="err" role="alert">The end time must be later than the start time, on the same day.</p></template>
+<template if="isAll"><div class="fld"><label for="mr">Repeat</label><select id="mr" class="in" :value="d.repeat" @change="setRepeat"><template each="o in repeats"><option :value="o.id">{{o.label}}</option></template></select></div></template>
+<template if="custom"><label class="bar">Every <input class="in few" inputmode="numeric" maxlength="2" aria-label="Repeat every" :value="d.every" @input="setEvery"> {{unit}}</label></template>
+<template if="weekly"><div class="dows" role="group" aria-label="Days"><template each="o in dows"><button class="f" type="button" :aria-pressed="o.on" @click="o.pick">{{o.label}}</button></template></div><template if="errs.days"><p class="err" role="alert">Pick at least one day.</p></template></template>
+<template if="ends"><div class="fld"><label for="mu">Ends on <span class="mut" style="font-weight:400">Leave empty to keep repeating</span></label><input id="mu" class="in" type="date" :value="d.until" @input="setUntil"><template if="errs.until"><p class="err" role="alert">The end date must be after the first meeting.</p></template></div></template>
+<div class="fld"><label for="mn">Notes <span class="mut" style="font-weight:400">{{notesHint}}</span></label><textarea id="mn" class="in long" :value="d.notes" @input="setNotes"></textarea></div>
+<template if="calm"><div class="bar"><button class="btn pri" type="submit">Save</button><template if="canDelete"><button class="btn" type="button" @click="deleteDraft">{{deleteText}}</button></template></div></template>
+<template if="ask"><div class="bar" role="alert"><span>You have unsaved changes.</span><button class="btn pri" type="submit">Save</button><button class="btn" type="button" @click="discard">Discard</button></div></template>
+</form></template>
 
 <template if="isNewTable"><form @submit="createTable" novalidate>
 <div class="fld"><label for="tn">Table name</label><input id="tn" :class="tnCls" :value="tn" @input="setTn" placeholder="Customer calls" :aria-invalid="tnErr"><template if="tnErr"><p class="err" role="alert">Give the table a name.</p></template></div>
@@ -344,7 +409,7 @@ select.chip:hover{border-color:var(--line);background-image:var(--chev)}
 <label class="btn file">Create from a CSV file<input type="file" accept=".csv,text/csv" @change="importCsv"></label>
 </form></template>
 
-<template if="hasFields"><form @submit="submitRow" novalidate :inert="isPreview">
+<template if="hasFields"><form @submit="submitRow" novalidate>
 <template each="f in pf"><div class="fld">
 <template if="f.notCheck"><label :for="f.dom">{{f.label}} <span class="mut" style="font-weight:400">{{f.hint}}</span></label></template>
 <template if="f.isInput"><input :id="f.dom" :class="f.cls" :type="f.input" :value="f.value" @input="f.set" @blur="f.blur" :aria-invalid="f.err"></template>
@@ -371,6 +436,7 @@ select.chip:hover{border-color:var(--line);background-image:var(--chev)}
 <template if="pop"><div class="veil" @click="pop.close"></div>
 <div class="pop" role="dialog" :aria-label="pop.title" :style="pop.style" :ref="pop.ref"><h2>{{pop.title}}</h2>
 <template if="pop.filter">
+<template each="w in pop.whens"><div class="when"><label class="check"><input type="radio" name="when" :checked="w.on" @change="w.pick">{{w.label}}</label><template if="w.counts"><input class="in" inputmode="numeric" maxlength="4" :aria-label="w.aria" :value="w.days" @input="w.setDays"><span>days</span></template></div></template>
 <div class="picks"><template each="o in pop.list"><label class="check"><input type="checkbox" :checked="o.on" @change="o.toggle">{{o.label}}</label></template></div>
 <template if="pop.isText"><label class="fld">Contains<input class="in" :value="pop.has" @input="pop.setHas"></label></template>
 <template if="pop.isRange"><div class="pair2"><label class="fld">{{pop.lo}}<input class="in" :type="pop.input" step="any" :value="pop.min" @input="pop.setMin"></label><label class="fld">{{pop.hi}}<input class="in" :type="pop.input" step="any" :value="pop.max" @input="pop.setMax"></label></div></template>
@@ -418,34 +484,29 @@ const setVal = (t, r, fid, v, at = Date.now()) => {
   r.v[fid] = v;
   r.log.push({ k: !isStatus ? 'edited' : f.done && v === f.done ? 'resolved' : f.done && old === f.done ? 'reopened' : 'status', at, f: f.label, a: f.type === 'long' ? '' : lab(f, old), b: f.type === 'long' ? '' : lab(f, v) });
 };
-const seed = () => {
-  const now = Date.now(), at = h => now - h * H - (h * 37 % 50) * 6e4, iso = d => { const x = new Date(now + d * DAY); return new Date(x - x.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
-  const fill = (t, sf, list) => { t.created = now - 34 * DAY; list.forEach(([title, v, path, edits = []]) => {
-    const r = { id: uid(), v: { title, ...v, [sf]: path[0][0] }, log: [{ k: 'created', at: at(path[0][1]) }] };
-    [...path.slice(1).map(p => [sf, ...p]), ...edits].sort((a, b) => b[2] - a[2]).forEach(([f, val, h]) => setVal(t, r, f, val, at(h)));
-    t.rows.push(r); }); return t; };
-  const issues = fill(mk('Product issues', 'issues', { title: 'Report an issue', intro: 'One issue per card. Say what you expected to happen.', button: 'Add issue' }), 'status', [
-    ['Export drops the last row of long tables', { priority: 'medium', owner: 'arjun', due: iso(2), details: 'Any table over one page loses its final row in the PDF.' }, [['open', 70], ['in-progress', 26]], [['priority', 'high', 3]]],
-    ['Search ignores accented characters', { priority: 'medium', owner: 'kavya', due: iso(6), details: '' }, [['open', 5]]],
-    ['Password reset email arrives twice', { priority: 'high', owner: 'meera', due: iso(-1), details: 'Two sends from the retry queue.' }, [['open', 190], ['in-progress', 160], ['in-review', 50], ['resolved', 2]]],
-    ['Board cards jump after a quick drag', { priority: 'low', owner: 'kavya', due: iso(9), details: '' }, [['open', 240], ['in-progress', 122], ['in-review', 28]]],
-    ['Dates show in the wrong time zone', { priority: 'high', owner: 'arjun', due: iso(1), details: 'Reported from two accounts outside India.' }, [['open', 410], ['in-progress', 380], ['resolved', 300], ['in-progress', 47]]],
-    ['Long file names break the upload list', { priority: 'low', owner: 'meera', due: '', details: '' }, [['open', 520], ['in-progress', 430], ['resolved', 390]]],
-    ['Add keyboard shortcut for a new row', { priority: 'low', owner: '', due: '', details: '' }, [['open', 97]]],
-    ['Invoice total rounds down', { priority: 'high', owner: 'meera', due: iso(-4), details: '' }, [['open', 640], ['in-progress', 610], ['in-review', 560], ['resolved', 140]]]
-  ]);
-  const content = fill(mk('Content plan', 'content', { title: 'Plan a piece', intro: 'A working title is enough to start.', button: 'Add to plan' }), 'stage', [
-    ['How we log every change to a row', { channel: 'blog', due: iso(5), words: '1200', brief: '' }, [['idea', 260], ['drafting', 31]]],
-    ['January product update', { channel: 'newsletter', due: iso(8), words: '450', brief: '' }, [['idea', 120], ['drafting', 74], ['scheduled', 7]]],
-    ['Three-minute tour of board view', { channel: 'video', due: iso(14), words: '', brief: '' }, [['idea', 52]]],
-    ['Writing a form people finish', { channel: 'blog', due: iso(-6), words: '900', brief: '' }, [['idea', 700], ['drafting', 540], ['scheduled', 260], ['published', 150]]]
-  ]);
-  const note = (name, body, c, m) => ({ id: uid(), name, body, log: [{ k: 'created', at: at(c) }, { k: 'edited', at: at(m) }] });
-  return { tables: [issues, content], notes: [
-    note('Release checklist', 'Before the release goes out:\n\nClose or move every high priority issue.\nRe-test password reset with a fresh account.\nAsk Kavya to review the drag fix on a trackpad.\n\nThe export bug is the only blocker left. If it slips past Friday, ship without PDF export and say so in the update.', 210, 4),
-    note('Call with the support team', 'They want to see when a ticket was resolved without opening it.\n\nMost follow-ups start with "what changed since yesterday", so the filter for today matters more than the full history.', 98, 95)] };
+// Earlier versions opened with sample data. This takes it out of saved data once, and leaves alone what the person wrote or set up.
+const SAMPLE_ROWS = ['Export drops the last row of long tables', 'Search ignores accented characters', 'Password reset email arrives twice', 'Board cards jump after a quick drag', 'Dates show in the wrong time zone', 'Long file names break the upload list', 'Add keyboard shortcut for a new row', 'Invoice total rounds down', 'How we log every change to a row', 'January product update', 'Three-minute tour of board view', 'Writing a form people finish'];
+const SAMPLE_REST = ['Ship without PDF export if the export bug slips past Friday', 'Support calls returned', 'Re-test password reset with a fresh account', 'Team stand-up', 'Support team call', 'Release review'];
+const SAMPLE_NOTES = { 'Release checklist': 'Before the release goes out:\n\nClose or move every high priority issue.\nRe-test password reset with a fresh account.\nAsk Kavya to review the drag fix on a trackpad.\n\nThe export bug is the only blocker left. If it slips past Friday, ship without PDF export and say so in the update.', 'Call with the support team': 'They want to see when a ticket was resolved without opening it.\n\nMost follow-ups start with "what changed since yesterday", so the filter for today matters more than the full history.' };
+const SAMPLE_TABLES = { 'Product issues': 'issues', 'Content plan': 'content' };
+const unsample = d => {
+  const names = f => f.map(x => x.label + x.type + (x.options || []).map(o => o.label)).join();
+  const tables = d.tables.map(t => ({ ...t, had: t.rows.some(r => SAMPLE_ROWS.includes(r.v.title)), rows: t.rows.filter(r => !SAMPLE_ROWS.includes(r.v.title)) }))
+    .filter(t => t.rows.length || !t.had || !SAMPLE_TABLES[t.name] || t.order || t.charts || names(t.fields) !== names(PRESETS[SAMPLE_TABLES[t.name]][1]()) || t.fields.some(f => f.fmt)).map(({ had, ...t }) => t);
+  return { ...d, clean: true, tables, notes: d.notes.filter(n => SAMPLE_NOTES[n.name] !== n.body), reminders: d.reminders.filter(x => !SAMPLE_REST.includes(x.text) || x.notes), meetings: d.meetings.filter(m => !SAMPLE_REST.includes(m.title) || Object.keys(m.over).length) };
 };
-const load = () => { try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.tables && d.notes) return d; } catch (e) {} return seed(); };
+const load = () => {
+  try {
+    const raw = localStorage.getItem(KEY), d = JSON.parse(raw);
+    if (d && d.tables && d.notes) {
+      const all = { reminders: [], meetings: [], ...d }; if (all.clean) return { db: all };
+      localStorage.setItem(KEY + '-backup', raw);
+      const db = unsample(all), size = x => JSON.stringify([x.tables, x.notes, x.reminders, x.meetings]).length; localStorage.setItem(KEY, JSON.stringify(db));
+      return { db, before: size(db) < size(all) ? { ...all, clean: true } : null };
+    }
+  } catch (e) { try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.tables && d.notes) return { db: { reminders: [], meetings: [], ...d } }; } catch (x) {} }
+  return { db: { tables: [], notes: [], reminders: [], meetings: [], clean: true } };
+};
 const pad = n => String(n).padStart(2, '0'), hm = d => pad(d.getHours()) + ':' + pad(d.getMinutes());
 const stamp = at => { const d = new Date(at); return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ', ' + hm(d); };
 const ago = at => { const m = Math.max(0, Math.round((Date.now() - at) / 6e4)); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
@@ -493,14 +554,25 @@ const show = (f, v) => {
 };
 const look = f => { const m = f.fmt || {}; return (['date', 'number'].includes(f.type) ? 'num ' : '') + (m.color ? (m.style === 'fill' ? 'chip fill c' : 'tx c') + m.color : '') + (m.bold ? ' bold' : ''); };
 const WIDTH = { choice: 116, date: 92, number: 120, text: 180, check: 116, created: 116, modified: 138, action: 168 };
-const widthOf = (t, key) => (t.w && t.w[key]) || (key === t.fields[0].id ? 274 : WIDTH[key] || (f => Math.max(WIDTH[f.type], Math.min(260, f.label.length * 8 + 62)))(t.fields.find(f => f.id === key)));
+// Table columns in the order the person set. Columns added since then go before Created.
+const columnsOf = t => {
+  const all = [...t.fields.filter(f => f.type !== 'long').map(f => f.id), 'created', 'modified', 'action'], out = (t.order || []).filter(k => all.includes(k)), rest = all.filter(k => !out.includes(k));
+  if (!out.length) return all;
+  out.splice(out.indexOf('created'), 0, ...rest); return out;
+};
+const moved = (list, from, to) => { const a = [...list]; a.splice(to, 0, ...a.splice(from, 1)); return a; };
+const widthOf = (t, key) => (t.w && t.w[key]) || (key === t.fields[0].id ? 274 : WIDTH[key] || (f => Math.max(f.type === 'date' && f.fmt && f.fmt.date === 'full' ? 108 : WIDTH[f.type], Math.min(260, f.label.length * 8 + 62)))(t.fields.find(f => f.id === key)));
 
 // Column filters. Each one keeps only the parts its column type uses.
 const isoDay = at => { const d = new Date(at); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
 const kindOf = (t, key) => ['created', 'modified'].includes(key) ? 'date' : key === 'action' ? 'text' : (t.fields.find(f => f.id === key) || {}).type;
-const active = (kind, x) => !!x && (['choice', 'check'].includes(kind) ? !!(x.in && x.in.length) : ['date', 'number'].includes(kind) ? !!(x.min || x.max) : !!(x.has && x.has.trim()));
+// Whole days since a date, so anything from yesterday is a gap of 1 whatever the hour.
+const gapOf = at => Math.round((midnight() - new Date(at).setHours(0, 0, 0, 0)) / DAY);
+const daysOf = x => x[x.when] ?? '7';
+const active = (kind, x) => !!x && (x.when && x.when !== 'dates' ? x.when !== 'all' && daysOf(x) !== '' : ['choice', 'check'].includes(kind) ? !!(x.in && x.in.length) : ['date', 'number'].includes(kind) ? !!(x.min || x.max) : !!(x.has && x.has.trim()));
 const passes = (t, r, key, x) => {
   const kind = kindOf(t, key); if (!active(kind, x)) return true;
+  if (['last', 'gap'].includes(x.when)) { const gap = gapOf(key === 'created' ? r.log[0].at : last(r.log).at); return x.when === 'last' ? gap <= +daysOf(x) : gap > +daysOf(x); }
   const raw = key === 'created' ? isoDay(r.log[0].at) : key === 'modified' ? isoDay(last(r.log).at) : key === 'action' ? brief(last(r.log)) : r.v[key] ?? '';
   if (kind === 'choice') return x.in.includes(t.fields.find(f => f.id === key).options.some(o => o.id === raw) ? raw : '');
   if (kind === 'check') return x.in.includes(raw ? 'yes' : 'no');
@@ -621,21 +693,73 @@ const chartData = (t, rows, c) => {
   return { colsCls: many ? 'cols many' : 'cols', types, type, dated, note, what, items: out, total: text(total), path: out.map((x, i) => (i ? 'L' : 'M') + (i + .5) / out.length * 100 + ' ' + (100 - Math.max(0, x.v) / max * 100)).join(''), text: out.map(x => x.label + ' ' + x.text).join(', ') };
 };
 
+// Meetings
+const BLANK_MEET = { title: '', date: '', from: '', to: '', notes: '', repeat: 'none', every: '1', days: [], until: '' };
+const REPEATS = [['none', 'Does not repeat'], ['weekday', 'Every weekday (Mon to Fri)'], ['daily', 'Daily'], ['weekly', 'Weekly'], ['monthly', 'Monthly'], ['yearly', 'Yearly']].map(([id, label]) => ({ id, label }));
+const UNIT = { daily: 'day', weekly: 'week', monthly: 'month', yearly: 'year' };
+const WEEK = [1, 2, 3, 4, 5, 6, 0], DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const dayAt = x => new Date(x + 'T00:00');
+const shift = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const mins = x => +x.slice(0, 2) * 60 + +x.slice(3), clock = m => { m = Math.min(1439, Math.max(0, m)); return pad(Math.floor(m / 60)) + ':' + pad(m % 60); };
+const daysBetween = (a, b) => Math.round((b - a) / DAY);
+const falls = (m, d) => {
+  const start = dayAt(m.date), n = daysBetween(start, d), every = Math.max(1, +m.every || 1);
+  if (m.repeat === 'none') return n === 0;
+  if (n < 0 || m.until && isoDay(d) > m.until) return false;
+  if (m.repeat === 'weekday') return d.getDay() % 6 > 0;
+  if (m.repeat === 'daily') return n % every === 0;
+  if (m.repeat === 'weekly') return m.days.includes(d.getDay()) && Math.round(daysBetween(startOf(start, 'week'), startOf(d, 'week')) / 7) % every === 0;
+  // The 31st falls on the last day of a shorter month.
+  const months = (d.getFullYear() - start.getFullYear()) * 12 + d.getMonth() - start.getMonth();
+  return months % (m.repeat === 'yearly' ? 12 * every : every) === 0 && d.getDate() === Math.min(start.getDate(), new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate());
+};
+// A series is stored once. Dates changed on their own sit in over, keyed by the date they came from, and deleted ones in skip.
+const meetingsOn = (list, days) => {
+  const out = days.map(() => []);
+  list.forEach(m => {
+    Object.keys(m.over).forEach(k => { const o = { ...m, ...m.over[k], key: k, m }; if (!m.over[k].date) o.date = k; const i = days.indexOf(o.date); if (i >= 0) out[i].push(o); });
+    days.forEach((x, i) => { if (!m.over[x] && !m.skip.includes(x) && falls(m, dayAt(x))) out[i].push({ ...m, date: x, key: x, m }); });
+  });
+  return out;
+};
+const series = m => m.repeat !== 'none' || Object.keys(m.over).length > 0;
+const repeatText = m => m.repeat === 'none' ? '' : (m.repeat === 'weekday' ? 'Every weekday' : 'Every ' + (+m.every > 1 ? m.every + ' ' + UNIT[m.repeat] + 's' : UNIT[m.repeat]) + (m.repeat === 'weekly' ? ' on ' + WEEK.filter(d => m.days.includes(d)).map(d => DOW[d]).join(', ') : '')) + (m.until ? ' until ' + lab({ type: 'date' }, m.until) : '');
+// Dashboard reminders: a message to keep in view, a number to count, or something to tick off.
+const BLANK_CARD = { kind: 'message', text: '', n: 0, goal: '', done: false, date: '', time: '', notes: '' };
+const KINDS = [['message', 'Message', 'Only shows the text'], ['number', 'Number', 'Counts something up or down'], ['tick', 'Tick off', 'A yes or no checkbox']].map(([id, label, hint]) => ({ id, label, hint }));
+const dueText = x => { if (!x.date) return ''; const g = gapOf(dayAt(x.date)), day = g === 0 ? 'Today' : g === -1 ? 'Tomorrow' : g === 1 ? 'Yesterday' : lab({ type: 'date' }, x.date); return day + (x.time ? ', ' + x.time : ''); };
+const overdue = x => x.kind === 'tick' && !x.done && !!x.date && new Date(x.date + 'T' + (x.time || '23:59')) < Date.now();
+const longDay = d => d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
 class Workspace extends preact.Component {
-  state = { db: load(), view: { kind: 'home' }, mode: 'grid', act: 'all', range: 'all', hact: 'all', hrange: '7', q: '', sort: { key: 'modified', dir: -1 }, panel: null, draft: {}, edit: {}, errs: {}, tn: '', preset: 'issues', toast: null, over: null, saveFailed: false, menu: false, f: {}, pop: null, limit: 200, editing: null };
+  start = load();
+  state = { db: this.start.db, view: { kind: 'home' }, mode: 'grid', act: 'all', range: 'all', hact: 'all', hrange: '7', q: '', sort: { key: 'modified', dir: -1 }, panel: null, draft: {}, edit: {}, errs: {}, tn: '', preset: 'issues', toast: null, over: null, saveFailed: false, menu: false, f: {}, pop: null, limit: 200, editing: null, drag: null, dragKey: null, day: isoDay(Date.now()), dr: null, dr0: '', ask: false, full: {} };
   panelRef = el => { this.panelEl = el; };
-  open(s) { return s.pop || (s.panel && s.view.kind === 'table' || s.panel && s.panel.mode === 'table' ? s.panel : null); }
+  open(s) { return s.pop || s.panel; }
   onKey = e => { if (e.key !== 'Escape' || !this.open(this.state)) return; e.preventDefault(); this.shut(); };
-  shut = () => { if (document.activeElement) document.activeElement.blur(); this.setState(s => s.pop ? { pop: null } : { panel: null, errs: {} }); };
-  componentDidMount() { document.addEventListener('keydown', this.onKey); }
+  shut = () => { if (document.activeElement) document.activeElement.blur(); this.setState(s => s.pop ? { pop: null } : s.panel && s.dr && (s.ask || JSON.stringify(s.dr) !== s.dr0) ? { ask: !s.ask } : { panel: null, dr: null, ask: false, errs: {} }); };
+  // Meetings and reminders are typed into a draft and written on Save, so closing with changes asks first.
+  draft(panel, dr, extra) { this.setState({ panel, dr, dr0: JSON.stringify(dr), ask: false, errs: {}, menu: false, ...extra }); }
+  editDraft(x) { this.setState(s => ({ dr: { ...s.dr, ...x }, errs: {} })); }
+  newMeeting(date) {
+    const now = new Date(), a = Math.min(1410, Math.ceil((now.getHours() * 60 + now.getMinutes()) / 30) * 30);
+    if (this.state.view.kind !== 'meetings') this.go('meetings');
+    this.draft({ mode: 'meeting' }, { ...BLANK_MEET, date, from: clock(a), to: clock(a + 30) });
+  }
+  openMeeting(e) { const one = series(e.m); this.draft({ mode: 'meeting', id: e.m.id, day: e.key, scope: one ? 'one' : 'all' }, this.meetDraft(e.m, e.key, one)); }
+  meetDraft(m, day, one) { const x = one ? { ...m, date: day, ...m.over[day] } : m; return Object.fromEntries(Object.keys(BLANK_MEET).map(k => [k, x[k]])); }
+
+  // Show more only appears where the text really is cut off, which depends on the column width.
+  fitNotes = () => document.querySelectorAll('.rnotes').forEach(p => { p.nextElementSibling.hidden = !p.classList.contains('full') && p.scrollHeight <= p.clientHeight + 1; });
+  componentDidMount() { if (this.start.before) this.setState({ toast: this.say('Sample data removed', this.start.before) }); this.fitNotes(); addEventListener('resize', this.fitNotes); document.fonts.ready.then(this.fitNotes); document.addEventListener('keydown', this.onKey); this.tick = setInterval(() => ['home', 'meetings'].includes(this.state.view.kind) && this.setState({}), 6e4); }
   componentWillUpdate(p, next) { if (this.open(next) && !this.open(this.state)) this.opener = document.activeElement; }
   componentDidUpdate() {
+    this.fitNotes();
     const a = this.open(this.state), b = this.lastOpen; this.lastOpen = a;
-    if (a && a !== b) { const box = this.state.pop ? this.popEl : this.panelEl, el = box && box.querySelector(a.mode === 'row' ? 'button' : 'input,select,textarea,button'); if (el) el.focus({ preventScroll: true }); }
+    if (a && a !== b) { const box = this.state.pop ? this.popEl : this.panelEl, el = box && box.querySelector(a.mode === 'row' ? 'button' : 'input,select,textarea') || box && box.querySelector('button'); if (el) el.focus({ preventScroll: true }); }
     if (!a && b && this.opener && this.opener.isConnected) this.opener.focus({ preventScroll: true });
   }
   popRef = el => { this.popEl = el; };
-  componentWillUnmount() { clearTimeout(this.timer); }
   save(db) { try { localStorage.setItem(KEY, JSON.stringify(db)); return false; } catch (e) { return true; } }
   say(text, undo) { clearTimeout(this.timer); this.timer = setTimeout(() => this.setState({ toast: null }), undo ? 9000 : 4000); return { text, undo }; }
   commit(fn, extra = {}, msg, undoable) {
@@ -666,6 +790,19 @@ class Workspace extends preact.Component {
     const t = mk(typed || file.name.replace(/\.[^.]+$/, ''), 'blank'); t.fields[0].label = data[0][0] || 'Name';
     msg = addCSV(t, data); this.go('table', t.id); this.commit(db => db.tables.push(t), {}, msg);
   }
+  // Reorders the column list while dragging and saves once on release. Leaving the drag any other way puts it back.
+  dragColumn(e, keys, place) {
+    const list = e.currentTarget, li = e.target.closest('li'); if (!li || e.button || e.pointerType !== 'mouse' && !e.target.closest('button')) return;
+    const key = keys[[...list.children].indexOf(li)], rows = [...list.children].map(x => x.getBoundingClientRect()), top = list.getBoundingClientRect().top, main = list.closest('main'); let now = keys;
+    e.preventDefault(); li.querySelector('button').focus({ preventScroll: true }); list.setPointerCapture(e.pointerId);
+    const end = save => { list.onpointermove = list.onpointerup = list.onpointercancel = null; if (save && now !== keys) place(now); else this.setState({ drag: null }); };
+    list.onpointermove = m => {
+      if (m.clientY > innerHeight - 40) main.scrollTop += 12; else if (m.clientY < 40) main.scrollTop -= 12;
+      const y = m.clientY - (list.getBoundingClientRect().top - top), over = rows.findIndex(b => y < b.bottom), to = over < 0 ? rows.length - 1 : over;
+      if (now.indexOf(key) !== to) { now = moved(now, now.indexOf(key), to); this.setState({ drag: now, dragKey: key }); }
+    };
+    list.onpointerup = () => end(true); list.onpointercancel = () => end(false);
+  }
   // Drags one column edge. The page is touched directly while dragging and saved once on release.
   resize(e, i, key, from) {
     e.preventDefault(); const table = e.target.closest('table'), col = table.querySelectorAll('col')[i], x0 = e.clientX, base = parseFloat(table.style.minWidth) - from, el = e.target; let w = from;
@@ -679,15 +816,16 @@ class Workspace extends preact.Component {
     const t = s.view.kind === 'table' ? db.tables.find(x => x.id === s.view.id) : null;
     const n = s.view.kind === 'note' ? db.notes.find(x => x.id === s.view.id) : null;
     const cur = id => s.view.id === id ? 'page' : undefined;
-    const isHome = !t && !n;
+    const isMeetings = s.view.kind === 'meetings', isHome = !t && !n && !isMeetings;
     const v = {
+      isMeetings, calCurrent: isMeetings ? 'page' : undefined, goMeetings: () => this.go('meetings'), newMeeting: () => this.newMeeting(isMeetings ? s.day : isoDay(Date.now())),
       isHome, isTable: !!t, isNote: !!n, homeCurrent: isHome ? 'page' : undefined, saveFailed: s.saveFailed, ranges: RANGES, types: TYPES,
       goHome: () => this.go('home'), sideCls: s.menu ? 'side open' : 'side', menuOpen: s.menu, toggleMenu: () => set({ menu: !s.menu }),
       tables: db.tables.map(x => ({ name: x.name || 'Untitled table', current: cur(x.id), open: () => this.go('table', x.id) })),
       notes: db.notes.map(x => ({ name: x.name || 'Untitled note', current: cur(x.id), open: () => this.go('note', x.id) })),
       newTable: () => set({ menu: false, panel: { mode: 'table' }, tn: '', preset: 'issues', errs: {}, ...(s.mode === 'form' ? { mode: 'grid' } : {}) }),
       newNote: () => { const id = uid(); this.commit(d => d.notes.push({ id, name: 'Untitled note', body: '', log: [{ k: 'created', at: Date.now() }] }), { menu: false, view: { kind: 'note', id }, panel: null }); },
-      reset: () => { const db2 = seed(); set({ db: db2, saveFailed: this.save(db2), view: { kind: 'home' }, panel: null, draft: {}, toast: this.say('Sample data restored', db) }); }, importCsv: e => this.readCSV(e),
+      importCsv: e => this.readCSV(e),
       hasToast: !!s.toast, toast: s.toast && s.toast.text, canUndo: !!(s.toast && s.toast.undo),
       undo: () => { const b = s.toast.undo; set({ db: b, saveFailed: this.save(b), toast: null, edit: {} }); }, closeToast: () => set({ toast: null }),
       name: (t || n || {}).name, rename: e => { const val = e.target.value; this.commit(d => { const x = [...d.tables, ...d.notes].find(p => p.id === s.view.id); x.name = val; if (n) this.touchNote(x); else x.renamed = Date.now(); }); },
@@ -699,11 +837,29 @@ class Workspace extends preact.Component {
     v.pages = [...db.tables.map(x => ({ name: x.name || 'Untitled table', contents: 'Table, ' + x.rows.length + (x.rows.length === 1 ? ' row' : ' rows'), c: x.created, m: tMod(x), open: () => this.go('table', x.id) })), ...db.notes.map(x => ({ name: x.name || 'Untitled note', contents: 'Note', c: x.log[0].at, m: last(x.log).at, open: () => this.go('note', x.id) }))].sort((a, b) => b.m - a.m).map(p => ({ ...p, created: stamp(p.c), modified: stamp(p.m) }));
     v.noPages = !v.pages.length;
     v.hrange = s.hrange; v.setHrange = on('hrange');
-    v.homeActs = ACTS.map(([id, , label]) => ({ label, on: s.hact === id, pick: () => set({ hact: id }) }));
     const evs = [];
     if (isHome) {
-      db.tables.forEach(x => x.rows.forEach(r => r.log.forEach(e => evs.push({ e, title: r.v.title || 'Untitled', what: e.k === 'edited' && e.f ? 'Edited ' + e.f : e.k === 'status' ? 'Moved from' : e.k === 'resolved' ? 'Resolved, from' : e.k === 'reopened' ? 'Reopened, from' : HEAD[e.k], ...pair(x, e), page: x.name || 'Untitled table', open: () => this.go('table', x.id, { panel: { mode: 'row', id: r.id }, edit: {} }) }))));
-      db.notes.forEach(x => x.log.forEach(e => evs.push({ e, title: x.name || 'Untitled note', what: HEAD[e.k], page: 'Notes', open: () => this.go('note', x.id) })));
+      db.tables.forEach(x => x.rows.forEach(r => r.log.forEach(e => evs.push({ e, rec: r.id, title: r.v.title || 'Untitled', what: e.k === 'edited' && e.f ? 'Edited ' + e.f : e.k === 'status' ? 'Moved from' : e.k === 'resolved' ? 'Resolved, from' : e.k === 'reopened' ? 'Reopened, from' : HEAD[e.k], ...pair(x, e), page: x.name || 'Untitled table', open: () => this.go('table', x.id, { panel: { mode: 'row', id: r.id }, edit: {} }) }))));
+      db.notes.forEach(x => x.log.forEach(e => evs.push({ e, rec: x.id, title: x.name || 'Untitled note', what: HEAD[e.k], page: 'Notes', open: () => this.go('note', x.id) })));
+    }
+    // Counts records, so one row edited three times is one edited record.
+    const tally = act => { const pages = new Map(), seen = new Set(); evs.forEach(x => { if (!hit(x.e, act, s.hrange) || seen.has(x.rec)) return; seen.add(x.rec); pages.set(x.page, (pages.get(x.page) || 0) + 1); }); return { n: seen.size, pages: [...pages].sort((a, b) => b[1] - a[1]).map(([name, n]) => ({ name, n })) }; };
+    v.homeActs = isHome ? ACTS.map(([id, , label]) => ({ label, n: tally(id).n, on: s.hact === id, pick: () => set({ hact: id }) })) : [];
+    v.tally = { ...(isHome ? tally(s.hact) : { n: 0, pages: [] }), label: s.hact === 'all' ? 'All records' : ACTS.find(a => a[0] === s.hact)[2] }; v.hasTally = v.tally.n > 0;
+    if (isHome) {
+      const when = x => (x.date || '9999') + (x.time || '24'), change = (id, fn) => this.commit(d => fn(d.reminders.find(z => z.id === id)));
+      Object.assign(v, { noReminders: !db.reminders.length, hasReminders: !!db.reminders.length, newReminder: () => this.draft({ mode: 'reminder' }, { ...BLANK_CARD }),
+        reminders: [...db.reminders].sort((a, b) => when(a) < when(b) ? -1 : when(a) > when(b) ? 1 : 0).map(x => { const goal = +x.goal || 0; return { text: x.text, notes: x.notes || '', ncls: 'rnotes' + (s.full[x.id] ? ' full' : ''), full: !!s.full[x.id], moreText: s.full[x.id] ? 'Show less' : 'Show more', moreAria: (s.full[x.id] ? 'Show less' : 'Show more') + ' of the notes for ' + x.text, expand: () => set({ full: { ...s.full, [x.id]: !s.full[x.id] } }), due: dueText(x), cls: x.done ? 'done' : '', dueCls: overdue(x) ? 'err' : 'mut', late: overdue(x) ? 'Overdue, ' : '', open: () => this.draft({ mode: 'reminder', id: x.id }, Object.fromEntries(Object.keys(BLANK_CARD).map(k => [k, x[k] ?? BLANK_CARD[k]]))),
+          isNumber: x.kind === 'number', isTick: x.kind === 'tick', n: x.n, goal: goal ? 'of ' + goal : '', more: () => change(x.id, y => { y.n++; }), less: () => change(x.id, y => { y.n--; }), setN: e => { const n = Number(e.target.value); if (e.target.value !== '' && !isNaN(n)) change(x.id, y => { y.n = n; }); else e.target.value = x.n; }, nLabel: x.text + ', count', moreLabel: 'Add one to ' + x.text, lessLabel: 'Take one from ' + x.text,
+          done: x.done, answer: x.done ? 'Yes' : 'No', tickLabel: x.text + ', done', tick: () => change(x.id, y => { y.done = !y.done; }) }; }) });
+    }
+
+    // Calendar
+    if (isMeetings) {
+      const today = isoDay(Date.now()), now = hm(new Date()), step = n => () => set({ day: isoDay(shift(dayAt(s.day), n)) });
+      const list = meetingsOn(db.meetings, [s.day])[0].sort((a, b) => a.from + a.to < b.from + b.to ? -1 : 1);
+      Object.assign(v, { day: s.day, dayTitle: longDay(dayAt(s.day)), toToday: () => set({ day: today }), prev: step(-1), next: step(1), pickDay: e => { if (e.target.value) set({ day: e.target.value }); }, noMeetings: !list.length, hasMeetings: !!list.length,
+        meetings: list.map(e => ({ title: e.title, time: e.from + ' to ' + e.to, repeats: series(e.m), cls: s.day < today || s.day === today && e.to <= now ? 'mut' : '', open: () => this.openMeeting(e) })) });
     }
     const days = [];
     evs.filter(x => hit(x.e, s.hact, s.hrange)).sort((a, b) => b.e.at - a.e.at).slice(0, 40).forEach(x => {
@@ -732,7 +888,7 @@ class Workspace extends preact.Component {
       const filtered = !!q || Object.entries(s.f).some(([k, x]) => active(kindOf(t, k), x)) || analysis && (s.act !== 'all' || s.range !== 'all');
       const openPop = (kind, key) => e => { const b = e.currentTarget.getBoundingClientRect(); set({ pop: { kind, key, x: Math.max(8, Math.min(b.left, innerWidth - 312)), y: Math.min(b.bottom + 6, Math.max(8, innerHeight - 420)) } }); };
       const cf = t.fields.filter(f => f.type !== 'long');
-      const keys = [...cf.map(f => f.id), 'created', 'modified', 'action'];
+      const base = [...cf.map(f => f.id), 'created', 'modified', 'action'], keys = columnsOf(t), inOrder = a => keys.map(k => a[base.indexOf(k)]);
       const col = (key, label, f) => ({ label, mark: s.sort.key === key ? s.sort.dir > 0 ? '↑' : '↓' : '', aria: s.sort.key === key ? s.sort.dir > 0 ? 'ascending' : 'descending' : 'none', sort: () => set({ sort: { key, dir: s.sort.key === key ? -s.sort.dir : 1 } }), width: 'width:' + widthOf(t, key) + 'px', filter: openPop('filter', key), fcls: 'ico mini' + (active(kindOf(t, key), s.f[key]) ? ' on' : ''), filterLabel: 'Filter ' + label + (active(kindOf(t, key), s.f[key]) ? ', on' : ''), format: openPop('format', key), canFormat: !!f, formatLabel: 'Format ' + label, grip: e => this.resize(e, keys.indexOf(key), key, widthOf(t, key)) });
       Object.assign(v, {
         toGrid: () => set({ mode: 'grid', ...(s.mode === 'form' ? { panel: null } : {}) }), toBoard: () => set({ mode: 'board', ...(s.mode === 'form' ? { panel: null } : {}) }), toForm: () => set({ mode: 'form', panel: null }), toAnalysis: () => set({ mode: 'analysis', panel: null }), tableWide: 'min-width:' + keys.reduce((n, k) => n + widthOf(t, k), 0) + 'px',
@@ -741,10 +897,10 @@ class Workspace extends preact.Component {
         filtered, clear: () => set({ act: 'all', range: 'all', q: '', f: {} }), countText: shown.length + ' of ' + t.rows.length + (t.rows.length === 1 ? ' row' : ' rows'),
         noneYet: !t.rows.length && ['grid', 'analysis'].includes(s.mode), noMatch: !!t.rows.length && !shown.length && ['grid', 'analysis'].includes(s.mode), hasRows: !!shown.length, titleLabel: t.fields[0].label,
         acts: ACTS.map(([id, label]) => ({ label, on: s.act === id, n: cut.filter(r => r.log.some(e => hit(e, id, s.range))).length, pick: () => set({ act: id }) })),
-        cols: [...cf.map(f => col(f.id, f.label || 'Untitled', f)), col('created', 'Created'), col('modified', 'Last modified'), col('action', 'Last action')],
-        rows: shown.slice(0, s.limit).map(r => ({ title: r.v[t.fields[0].id] || 'Untitled', action: brief(match(r)), when: stamp(match(r).at), editLabel: 'Edit ' + (r.v[t.fields[0].id] || 'Untitled'), cls: p && p.id === r.id ? 'on' : '', open: () => this.openRow(r.id), cells: [
+        cols: inOrder([...cf.map(f => col(f.id, f.label || 'Untitled', f)), col('created', 'Created'), col('modified', 'Last modified'), col('action', 'Last action')]),
+        rows: shown.slice(0, s.limit).map(r => ({ title: r.v[t.fields[0].id] || 'Untitled', action: brief(match(r)), when: stamp(match(r).at), editLabel: 'Edit ' + (r.v[t.fields[0].id] || 'Untitled'), cls: p && p.id === r.id ? 'on' : '', open: () => this.openRow(r.id), cells: inOrder([
           ...cf.map((f, i) => ({ isTitle: i === 0, isChoice: f.type === 'choice', isPlain: i > 0 && f.type !== 'choice', text: i === 0 ? r.v[f.id] || 'Untitled' : f.type === 'check' ? lab(f, r.v[f.id]) : show(f, r.v[f.id]), tcls: 'link ' + look(f), align: f.fmt && f.fmt.right ? 'right' : '', cls: look(f), chip: chip(f, r.v[f.id]), options: f.options, value: r.v[f.id] ?? '', aria: f.label + ' for ' + r.v[t.fields[0].id], set: e => this.put(r.id, f.id, e.target.value) })),
-          { isPlain: true, cls: 'num', text: stamp(r.log[0].at) }, { isPlain: true, cls: 'num', text: stamp(last(r.log).at) }, { isPlain: true, cls: 'mut', text: brief(match(r)) + ', ' + ago(match(r).at) }] }))
+          { isPlain: true, cls: 'num', text: stamp(r.log[0].at) }, { isPlain: true, cls: 'num', text: stamp(last(r.log).at) }, { isPlain: true, cls: 'mut', text: brief(match(r)) + ', ' + ago(match(r).at) }]) }))
       });
       if (group && s.mode === 'board') {
         const known = r => group.options.some(o => o.id === r.v[group.id]);
@@ -782,7 +938,8 @@ class Workspace extends preact.Component {
         const label = f ? f.label || 'Untitled' : { created: 'Created', modified: 'Last modified', action: 'Last action' }[key];
         v.pop = { style: 'left:' + x + 'px;top:' + y + 'px', title: (kind === 'filter' ? 'Filter ' : 'Format ') + label, close: this.shut, ref: this.popRef,
           filter: kind === 'filter', format: kind === 'format' && !!f, list: vals.map(o => ({ label: o.label, on: picked.includes(o.id), toggle: () => setF({ in: picked.includes(o.id) ? picked.filter(z => z !== o.id) : [...picked, o.id] }) })),
-          isText: ['text', 'long'].includes(type), isRange: ['number', 'date'].includes(type), input: type, lo: type === 'date' ? 'From' : 'At least', hi: type === 'date' ? 'To' : 'At most', has: flt.has || '', min: flt.min || '', max: flt.max || '',
+          isText: ['text', 'long'].includes(type), isRange: type === 'number' || type === 'date' && (!!f || flt.when === 'dates'),
+          whens: f || type !== 'date' ? [] : [['all', 'All time'], ['last', 'In the last'], ...(key === 'modified' ? [['gap', 'Gap of more than']] : []), ['dates', 'Between dates']].map(([id, l]) => ({ label: l, on: (flt.when || 'all') === id, pick: () => setF({ when: id }), counts: ['last', 'gap'].includes(id), days: flt[id] ?? '7', aria: l + ', number of days', setDays: e => setF({ when: id, [id]: e.target.value.replace(/\D/g, '') }) })), input: type, lo: type === 'date' ? 'From' : 'At least', hi: type === 'date' ? 'To' : 'At most', has: flt.has || '', min: flt.min || '', max: flt.max || '',
           setHas: e => setF({ has: e.target.value }), setMin: e => setF({ min: e.target.value }), setMax: e => setF({ max: e.target.value }), clear: () => set({ f: { ...s.f, [key]: undefined }, pop: null }), on: active(type, flt),
           isChoice: type === 'choice', isOne: type !== 'choice', isNumber: type === 'number', isDate: type === 'date', nums: NUMS, dates: DATES, decs: DECS, num: m.num || 'plain', dec: m.dec || '', date: m.date || 'short', bold: !!m.bold, right: !!m.right, width: f && widthOf(t, key),
           colors: swatches(m.color || 0, i => fmt({ color: i })), options: type === 'choice' ? f.options.map((o, i) => ({ label: o.label, chip: chip(f, o.id), colors: swatches(+tone(f, o.id).slice(1), n => this.editTable(g => { g.fields.find(k => k.id === key).options[i].c = n; })) })) : [],
@@ -794,6 +951,10 @@ class Workspace extends preact.Component {
       // Form template
       const setForm = k => e => { const x = e.target.value; this.editTable(y => { y.form[k] = x; }); };
       v.setFormTitle = setForm('title'); v.setFormButton = setForm('button'); v.setFormIntro = setForm('intro');
+      const order = s.drag || keys, place = a => this.editTable(x => { x.order = a; }, { drag: null });
+      v.dragOrder = e => this.dragColumn(e, order, place);
+      v.order = order.map((k, i) => { const f = t.fields.find(x => x.id === k), label = f ? f.label || 'Untitled' : { created: 'Created', modified: 'Last modified', action: 'Last action' }[k]; return { label, cls: s.drag && s.dragKey === k ? 'held' : '', aria: label + ', column ' + (i + 1) + ' of ' + order.length + '. Press the up or down arrow to move it',
+        key: e => { const to = i + (e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0); if (to === i) return; e.preventDefault(); if (to < 0 || to >= order.length) return; const next = e.currentTarget.closest('ol').children[to].querySelector('button'); place(moved(order, i, to)); next.focus(); } }; });
       v.addField = () => this.editTable(x => x.fields.push(fld(uid(), 'New field', 'text')));
       v.edFields = t.fields.map((f, i) => {
         const ed = (fn, msg) => this.editTable(x => fn(x.fields[i], x), {}, msg, true), swap = d => () => this.editTable(x => { [x.fields[i], x.fields[i + d]] = [x.fields[i + d], x.fields[i]]; });
@@ -809,10 +970,10 @@ class Workspace extends preact.Component {
 
     // Panel
     const row = t && p && p.mode === 'row' ? t.rows.find(r => r.id === p.id) : null;
-    const isNew = !!t && !!p && p.mode === 'new', isNewTable = !!p && p.mode === 'table', isPreview = isForm;
+    const isNew = !!t && !!p && p.mode === 'new', isNewTable = !!p && p.mode === 'table', isMeet = !!p && p.mode === 'meeting', isRemind = !!p && p.mode === 'reminder';
     const draft = t ? s.draft[t.id] || {} : {};
     Object.assign(v, {
-      panelRef: this.panelRef, isModal: !!row || isNew || isNewTable, blocked: !!row || isNew || isNewTable || !!v.pop, panelCls: isPreview ? 'panel' : 'panel modal' + (row ? ' split' : ''), panelRole: isPreview ? undefined : 'dialog', hasPanel: !!row || isNew || isNewTable || isPreview, isPreview, isNewTable, isRow: !!row, canClose: !isPreview, hasFields: !!t && (!!row || isNew || isPreview), showSubmit: isNew || isPreview,
+      panelRef: this.panelRef, blocked: !!row || isNew || isNewTable || isMeet || isRemind || !!v.pop, panelCls: 'panel modal' + (row ? ' split' : ''), hasPanel: !!row || isNew || isNewTable || isMeet || isRemind, isNewTable, isRow: !!row, hasFields: !!t && (!!row || isNew), showSubmit: isNew,
       panelTitle: isNewTable ? 'New table' : row ? row.v[t.fields[0].id] || 'Untitled' : t ? t.form.title || 'New row' : '', panelIntro: isNewTable ? 'You can change every field later in the form template.' : row ? 'Edits save as you go and are added to the log.' : t ? t.form.intro : '',
       closePanel: this.shut,
       tn: s.tn, setTn: on('tn'), tnErr: !!s.errs.tn, tnCls: 'in' + (s.errs.tn ? ' bad' : ''),
@@ -824,11 +985,44 @@ class Workspace extends preact.Component {
         this.editTable(x => { newRow(x, { ...draft }); }, { panel: null, errs: {}, draft: { ...s.draft, [t.id]: {} } }, 'Added ' + draft[t.fields[0].id]); },
       deleteRow: () => this.editTable(x => { x.rows = x.rows.filter(r => r.id !== row.id); }, { panel: null }, 'Deleted ' + (row.v[t.fields[0].id] || 'Untitled'), true)
     });
+    if (isMeet || isRemind) {
+      const d = s.dr, ed = k => e => this.editDraft({ [k]: e.target.value }), fail = errs => set({ errs, ask: false }), shutAll = { panel: null, dr: null, ask: false, errs: {} };
+      Object.assign(v, { d, errs: s.errs, ask: s.ask, calm: !s.ask, isMeet, isRemind, discard: () => set(shutAll), canDelete: !!p.id, setDate: ed('date') });
+      if (isRemind) Object.assign(v, { panelTitle: p.id ? 'Edit reminder' : 'New reminder', panelIntro: '', setText: ed('text'), setTime: ed('time'), setNotes: ed('notes'), setGoal: ed('goal'), setCount: ed('n'), isCount: d.kind === 'number', textLabel: d.kind === 'message' ? 'Message' : 'Title', kindHint: KINDS.find(k => k.id === d.kind).hint, cardKinds: KINDS.map(k => ({ ...k, on: d.kind === k.id, pick: () => this.editDraft({ kind: k.id }) })),
+        saveDraft: e => { e.preventDefault(); const text = d.text.trim(); if (!text) return fail({ title: true }); if (d.time && !d.date) return fail({ date: true }); const card = { ...d, text, n: Number(d.n) || 0 };
+          this.commit(x => { if (p.id) Object.assign(x.reminders.find(y => y.id === p.id), card); else x.reminders.push({ id: uid(), ...card }); }, shutAll, p.id ? 'Reminder saved' : 'Reminder added'); },
+        deleteDraft: () => this.commit(x => { x.reminders = x.reminders.filter(y => y.id !== p.id); }, shutAll, 'Reminder deleted', true) });
+      if (isMeet) {
+        const m = db.meetings.find(x => x.id === p.id), scoped = !!m && series(m), one = p.scope === 'one', init = JSON.parse(s.dr0), later = { day: d.date };
+        // Typed text survives a switch between one date and the whole series.
+        const scope = to => () => { if (to === p.scope) return; const base = this.meetDraft(m, p.day, to === 'one'), keep = Object.fromEntries(['title', 'from', 'to', 'notes'].filter(k => d[k] !== init[k]).map(k => [k, d[k]])); set({ panel: { ...p, scope: to }, dr: { ...base, ...keep }, dr0: JSON.stringify(base), ask: false, errs: {} }); };
+        const dow = d.date ? dayAt(d.date).getDay() : 1;
+        Object.assign(v, { panelTitle: m ? 'Edit meeting' : 'New meeting', panelIntro: scoped ? repeatText(m) || 'Part of a series' : '', scoped, isOne: one, isAll: !one, pickOne: scope('one'), pickAll: scope('all'), repeats: REPEATS, custom: !one && !!UNIT[d.repeat], weekly: !one && d.repeat === 'weekly', ends: !one && d.repeat !== 'none', unit: UNIT[d.repeat] + (+d.every > 1 ? 's' : ''), dateLabel: scoped && !one ? 'Starts on' : 'Date',
+          notesHint: scoped ? one ? 'For this date only' : 'For every date without its own notes' : '', deleteText: scoped ? one ? 'Delete this meeting' : 'Delete the series' : 'Delete meeting',
+          setTitle: ed('title'), setNotes: ed('notes'), setTo: ed('to'), setUntil: ed('until'), setEvery: e => this.editDraft({ every: e.target.value.replace(/\D/g, '') }),
+          setFrom: e => { const from = e.target.value, len = d.from && d.to ? mins(d.to) - mins(d.from) : 0; this.editDraft({ from, ...(from && len > 0 ? { to: clock(mins(from) + len) } : {}) }); },
+          setDate: e => { const date = e.target.value; this.editDraft({ date, ...(date && d.days.length === 1 && d.days[0] === dow ? { days: [dayAt(date).getDay()] } : {}) }); },
+          setRepeat: e => { const repeat = e.target.value; this.editDraft({ repeat, ...(repeat === 'weekly' && !d.days.length ? { days: [dow] } : {}) }); },
+          dows: WEEK.map(x => ({ label: DOW[x], on: d.days.includes(x), pick: () => this.editDraft({ days: d.days.includes(x) ? d.days.filter(y => y !== x) : [...d.days, x] }) })),
+          saveDraft: e => { e.preventDefault();
+            const title = d.title.trim(), errs = {}; if (!title) errs.title = true; if (!d.date) errs.date = true; if (!d.from || !d.to || d.to <= d.from) errs.time = true;
+            if (!one && d.repeat === 'weekly' && !d.days.length) errs.days = true; if (!one && d.repeat !== 'none' && d.until && d.until < d.date) errs.until = true;
+            if (Object.keys(errs).length) return fail(errs);
+            const x = { ...d, title, every: String(Math.max(1, +d.every || 1)) };
+            this.commit(y => {
+              if (!m) return y.meetings.push({ id: uid(), ...x, over: {}, skip: [] });
+              const z = y.meetings.find(q => q.id === m.id); if (!one || !scoped) return Object.assign(z, x);
+              const o = {}; ['title', 'from', 'to', 'notes'].forEach(k => { if (x[k] !== z[k]) o[k] = x[k]; }); if (x.date !== p.day) o.date = x.date;
+              if (Object.keys(o).length) z.over[p.day] = o; else delete z.over[p.day];
+            }, { ...shutAll, ...(scoped && !one ? {} : later) }, m ? scoped && !one ? 'Series saved' : 'Meeting saved' : 'Meeting added'); },
+          deleteDraft: () => this.commit(y => { const z = y.meetings.find(q => q.id === m.id); if (scoped && one) { delete z.over[p.day]; z.skip.push(p.day); } else y.meetings = y.meetings.filter(q => q !== z); }, shutAll, scoped && !one ? 'Series deleted' : 'Meeting deleted', true) });
+      }
+    }
     if (v.hasFields) v.pf = t.fields.map(f => {
       const base = row ? row.v : isNew ? draft : {}, raw = row && f.id in s.edit ? s.edit[f.id] : base[f.id], err = !!s.errs[f.id], instant = f.type === 'choice' || f.type === 'check';
       const guard = x => row && f.required && !String(x).trim();
       return { label: f.label || 'Untitled', dom: 'f-' + f.id, hint: f.required ? 'Required' : '', input: { date: 'date', number: 'number' }[f.type] || 'text', isInput: ['text', 'date', 'number'].includes(f.type), isLong: f.type === 'long', isChoice: f.type === 'choice', isCheck: f.type === 'check', notCheck: f.type !== 'check', options: f.options, value: f.type === 'check' ? !!raw : raw ?? '', err, errText: f.type === 'choice' ? 'Choose a value for ' + f.label + '.' : f.type === 'check' ? 'Tick this to continue.' : 'Fill in ' + f.label + '.', cls: 'in' + (err ? ' bad' : ''),
-        set: e => { if (isPreview) return; const x = f.type === 'check' ? e.target.checked : e.target.value, errs = { ...s.errs, [f.id]: false };
+        set: e => { const x = f.type === 'check' ? e.target.checked : e.target.value, errs = { ...s.errs, [f.id]: false };
           if (row) { if (instant) { if (guard(x)) return set({ errs: { ...s.errs, [f.id]: true } }); set({ errs }); this.put(row.id, f.id, x); } else set({ errs, edit: { ...s.edit, [f.id]: x } }); }
           else set({ errs, draft: { ...s.draft, [t.id]: { ...draft, [f.id]: x } } }); },
         blur: () => { if (!row || !(f.id in s.edit)) return; const x = s.edit[f.id]; if (guard(x)) return set({ errs: { ...s.errs, [f.id]: true } }); const edit = { ...s.edit }; delete edit[f.id]; this.editTable(y => setVal(y, y.rows.find(r => r.id === row.id), f.id, x), { edit }); } };
