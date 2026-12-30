@@ -86,7 +86,7 @@ select.chip:hover{border-color:var(--line);background-image:var(--chev)}
 .t td{border-bottom:1px solid var(--rule);padding:12px 16px 12px 0;vertical-align:middle}.t td.mut,.t td .mut{white-space:nowrap}
 .t tbody tr:hover td{background:var(--side)}.t tbody tr.on td{background:var(--wash)}
 .t th:first-child,.t td:first-child{padding-left:12px}
-.t td:first-child{min-width:200px}.rows{table-layout:fixed}.rows th{position:relative;padding-right:8px}.rows td{overflow-wrap:anywhere}.rows td>span:not(.chip){display:block;overflow:hidden;text-overflow:ellipsis}.right{text-align:right}
+.t td:first-child{min-width:200px}.t .tick:first-child{min-width:0;padding:0}.tick label{display:grid;place-items:center;height:36px;cursor:pointer}.picked{margin-top:12px;padding:8px 12px;border-radius:8px;background:var(--wash);color:var(--ink)}.picked b{font-weight:600;margin-right:4px}.rows{table-layout:fixed}.rows th{position:relative;padding-right:8px}.rows td{overflow-wrap:anywhere}.rows td>span:not(.chip){display:block;overflow:hidden;text-overflow:ellipsis}.right{text-align:right}
 .th{display:flex;align-items:center}.th .link{overflow:hidden;text-overflow:ellipsis;margin-right:auto}.mini{width:22px;height:28px;border-radius:6px}.mini.on{color:var(--accent-ink);background:var(--wash)}.mini.on svg{fill:currentColor}
 .grip{position:absolute;right:0;top:0;bottom:0;width:12px;cursor:col-resize;touch-action:none}.grip::after{content:"";position:absolute;right:5px;top:10px;bottom:10px;width:1px;background:var(--line)}.grip:hover::after,.grip:active::after{width:3px;right:4px;top:4px;bottom:4px;border-radius:2px;background:var(--accent)}
 .cell{display:flex;align-items:flex-start;gap:4px}.cell .link{flex:1;min-width:0}.cell .ico{margin:-4px 0}tr:hover .cell .ico{color:var(--ink)}
@@ -205,6 +205,7 @@ select.chip:hover{border-color:var(--line);background-image:var(--chev)}
 </div>
 <div class="foot">
 <template if="saveFailed"><p class="err" role="alert">This browser is blocking storage. Changes last until you close the page.</p></template>
+<template if="hasData"><button class="link" @click="clearAll">Clear all data</button></template>
 </div>
 </div>
 </nav>
@@ -258,6 +259,7 @@ select.chip:hover{border-color:var(--line);background-image:var(--chev)}
 <h1><input class="ghost" aria-label="Table name" :value="name" @input="rename"></h1>
 <button class="btn" @click="removePage">Delete table</button>
 <label class="btn file">Import CSV<input type="file" accept=".csv,text/csv" @change="importCsv"></label>
+<button class="btn" @click="exportCsv">Export CSV</button>
 <button class="btn pri" @click="newRow"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9"/></svg>New record</button>
 </div>
 <div class="bar">
@@ -300,11 +302,12 @@ select.chip:hover{border-color:var(--line);background-image:var(--chev)}
 </template>
 </template>
 
+<template if="hasPicked"><div class="bar picked"><b class="num" aria-live="polite">{{pickedText}}</b><button class="btn" @click="deletePicked">Delete selected</button><button class="f" @click="unpick">Clear selection</button></div></template>
 <template if="isGrid"><div class="scroll" style="margin-top:12px"><table class="t rows" :style="tableWide">
-<colgroup><template each="c in cols"><col :style="c.width"></template><col></colgroup>
-<thead><tr><template each="c in cols"><th scope="col" :aria-sort="c.aria"><div class="th"><button class="link" @click="c.sort" :title="c.label">{{c.label}} {{c.mark}}</button><button :class="c.fcls" @click="c.filter" :aria-label="c.filterLabel" :title="c.filterLabel"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5h11L9.5 8.5v4l-3 1.5v-5.5z"/></svg></button><template if="c.canFormat"><button class="ico mini" @click="c.format" :aria-label="c.formatLabel" :title="c.formatLabel"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10.5 8 2l4 8.5M5.5 7.5h5M3 14h10"/></svg></button></template></div><span class="grip" @pointerdown="c.grip" title="Drag to change the width" aria-hidden="true"></span></th></template><th></th></tr></thead>
+<colgroup><col style="width:40px"><template each="c in cols"><col :style="c.width"></template><col></colgroup>
+<thead><tr><th class="tick"><label><input type="checkbox" :checked="allOn" :indeterminate="someOn" @change="pickAll" :aria-label="allLabel" :title="allLabel"></label></th><template each="c in cols"><th scope="col" :aria-sort="c.aria"><div class="th"><button class="link" @click="c.sort" :title="c.label">{{c.label}} {{c.mark}}</button><button :class="c.fcls" @click="c.filter" :aria-label="c.filterLabel" :title="c.filterLabel"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5h11L9.5 8.5v4l-3 1.5v-5.5z"/></svg></button><template if="c.canFormat"><button class="ico mini" @click="c.format" :aria-label="c.formatLabel" :title="c.formatLabel"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10.5 8 2l4 8.5M5.5 7.5h5M3 14h10"/></svg></button></template></div><span class="grip" @pointerdown="c.grip" title="Drag to change the width" aria-hidden="true"></span></th></template><th></th></tr></thead>
 <tbody><template each="r in rows"><tr :class="r.cls">
-<template each="c in r.cells"><td :class="c.align"><template if="c.isTitle"><div class="cell"><button :class="c.tcls" @click="r.open">{{c.text}}</button><button class="ico mini" @click="r.open" :aria-label="r.editLabel" title="Edit"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13l.5-3 7-7 2.5 2.5-7 7z"/></svg></button></div></template><template if="c.isChoice"><select :class="c.chip" :aria-label="c.aria" :value="c.value" @change="c.set"><option value="">Not set</option><template each="o in c.options"><option :value="o.id">{{o.label}}</option></template></select></template><template if="c.isPlain"><span :class="c.cls" :title="c.text">{{c.text}}</span></template></td></template><td></td>
+<td class="tick"><label><input type="checkbox" :checked="r.on" @change="r.pick" :aria-label="r.pickLabel"></label></td><template each="c in r.cells"><td :class="c.align"><template if="c.isTitle"><div class="cell"><button :class="c.tcls" @click="r.open">{{c.text}}</button><button class="ico mini" @click="r.open" :aria-label="r.editLabel" title="Edit"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13l.5-3 7-7 2.5 2.5-7 7z"/></svg></button></div></template><template if="c.isChoice"><select :class="c.chip" :aria-label="c.aria" :value="c.value" @change="c.set"><option value="">Not set</option><template each="o in c.options"><option :value="o.id">{{o.label}}</option></template></select></template><template if="c.isPlain"><span :class="c.cls" :title="c.text">{{c.text}}</span></template></td></template><td></td>
 </tr></template></tbody>
 </table></div></template>
 <template if="hasMore"><div class="bar" style="margin-top:16px"><span class="mut num">{{moreText}}</span><button class="btn" @click="more">Show 200 more</button></div></template>
@@ -595,7 +598,14 @@ const parseCSV = text => {
     else cell += c;
   }
   if (cell || row.length) { row.push(cell); rows.push(row); }
-  return rows.map(r => r.map(c => c.trim())).filter(r => r.some(Boolean));
+  return rows.map(r => r.map(c => c.trim().replace(/^'(?=[=@+-])/, ''))).filter(r => r.some(Boolean));
+};
+// Text a spreadsheet would run as a formula gets a leading apostrophe, which import takes off again.
+const cellOut = x => { let c = String(x ?? ''); if (/^([=@]|[+-](?![\d.]))/.test(c)) c = "'" + c; return /[",\r\n]/.test(c) || c !== c.trim() ? '"' + c.replace(/"/g, '""') + '"' : c; };
+const toCSV = (t, rows) => {
+  const when = at => isoDay(at) + ' ' + hm(new Date(at)), extra = { created: ['Created', r => when(r.log[0].at)], modified: ['Last modified', r => when(last(r.log).at)], action: ['Last action', r => brief(last(r.log))] };
+  const cols = [...columnsOf(t), ...t.fields.filter(f => f.type === 'long').map(f => f.id)].map(k => { const f = t.fields.find(x => x.id === k); return f ? [f.label, r => { const x = r.v[f.id]; return f.type === 'choice' ? (f.options.find(o => o.id === x) || {}).label : f.type === 'check' ? (x ? 'Yes' : 'No') : x; }] : extra[k]; });
+  return '\ufeff' + [cols.map(c => c[0]), ...rows.map(r => cols.map(c => c[1](r)))].map(a => a.map(cellOut).join(',')).join('\r\n') + '\r\n';
 };
 const readNum = s => /^[₹$]?\s*-?(\d+|\d{1,3}(,\d{2,3})+)?(\.\d+)?\s*%?$/.test(s) && /\d/.test(s) ? String(Number(s.replace(/[₹$,%\s]/g, ''))) : '';
 // Day comes first (05/01 is 5 January) unless the column holds a value that only works month first.
@@ -733,7 +743,7 @@ const longDay = d => d.toLocaleDateString('en-GB', { weekday: 'long', day: 'nume
 
 class Workspace extends preact.Component {
   start = load();
-  state = { db: this.start.db, view: { kind: 'home' }, mode: 'grid', act: 'all', range: 'all', hact: 'all', hrange: '7', q: '', sort: { key: 'modified', dir: -1 }, panel: null, draft: {}, edit: {}, errs: {}, tn: '', preset: 'issues', toast: null, over: null, saveFailed: false, menu: false, f: {}, pop: null, limit: 200, editing: null, drag: null, dragKey: null, day: isoDay(Date.now()), dr: null, dr0: '', ask: false, full: {} };
+  state = { db: this.start.db, view: { kind: 'home' }, mode: 'grid', act: 'all', range: 'all', hact: 'all', hrange: '7', q: '', sort: { key: 'modified', dir: -1 }, panel: null, draft: {}, edit: {}, errs: {}, tn: '', preset: 'issues', toast: null, over: null, saveFailed: false, menu: false, f: {}, pop: null, limit: 200, sel: [], editing: null, drag: null, dragKey: null, day: isoDay(Date.now()), dr: null, dr0: '', ask: false, full: {} };
   panelRef = el => { this.panelEl = el; };
   open(s) { return s.pop || s.panel; }
   onKey = e => { if (e.key !== 'Escape' || !this.open(this.state)) return; e.preventDefault(); this.shut(); };
@@ -770,7 +780,7 @@ class Workspace extends preact.Component {
     this.setState({ db, saveFailed, ...(msg ? { toast: this.say(typeof msg === 'function' ? msg() : msg, undoable && before) } : {}), ...extra });
   }
   editTable(fn, extra, msg, undoable) { const id = this.state.view.id; this.commit(db => fn(db.tables.find(t => t.id === id)), extra, msg, undoable); }
-  go(kind, id, extra) { this.setState({ menu: false, view: { kind, id }, mode: 'grid', act: 'all', range: 'all', q: '', f: {}, pop: null, limit: 200, editing: null, sort: { key: 'modified', dir: -1 }, panel: null, errs: {}, ...extra }); }
+  go(kind, id, extra) { this.setState({ menu: false, view: { kind, id }, mode: 'grid', act: 'all', range: 'all', q: '', f: {}, pop: null, limit: 200, sel: [], editing: null, sort: { key: 'modified', dir: -1 }, panel: null, errs: {}, ...extra }); }
   openRow(id) { this.setState({ panel: { mode: 'row', id }, edit: {}, errs: {} }); }
   openNew(preset) { const id = this.state.view.id; this.setState(s => ({ mode: s.mode === 'form' || s.mode === 'analysis' ? 'grid' : s.mode, panel: { mode: 'new' }, errs: {}, draft: { ...s.draft, [id]: { ...s.draft[id], ...preset } } })); }
   put(rowId, fid, v) {
@@ -803,9 +813,14 @@ class Workspace extends preact.Component {
     };
     list.onpointerup = () => end(true); list.onpointercancel = () => end(false);
   }
+  exportCSV(t, rows) {
+    const a = document.createElement('a'), url = URL.createObjectURL(new Blob([toCSV(t, rows)], { type: 'text/csv' }));
+    a.href = url; a.download = ((t.name || 'Table').replace(/[^\p{L}\p{N} ._-]+/gu, ' ').trim() || 'Table') + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1e4);
+    this.setState({ toast: this.say('Exported ' + rows.length + (rows.length === 1 ? ' row' : ' rows')) });
+  }
   // Drags one column edge. The page is touched directly while dragging and saved once on release.
   resize(e, i, key, from) {
-    e.preventDefault(); const table = e.target.closest('table'), col = table.querySelectorAll('col')[i], x0 = e.clientX, base = parseFloat(table.style.minWidth) - from, el = e.target; let w = from;
+    e.preventDefault(); const table = e.target.closest('table'), col = table.querySelectorAll('col')[i + 1], x0 = e.clientX, base = parseFloat(table.style.minWidth) - from, el = e.target; let w = from;
     el.setPointerCapture(e.pointerId);
     el.onpointermove = m => { w = Math.min(900, Math.max(80, Math.round(from + m.clientX - x0))); col.style.width = w + 'px'; table.style.minWidth = base + w + 'px'; };
     el.onpointerup = el.onpointercancel = () => { el.onpointermove = el.onpointerup = el.onpointercancel = null; if (w !== from) this.editTable(t => { t.w = { ...t.w, [key]: w }; }); };
@@ -825,7 +840,12 @@ class Workspace extends preact.Component {
       notes: db.notes.map(x => ({ name: x.name || 'Untitled note', current: cur(x.id), open: () => this.go('note', x.id) })),
       newTable: () => set({ menu: false, panel: { mode: 'table' }, tn: '', preset: 'issues', errs: {}, ...(s.mode === 'form' ? { mode: 'grid' } : {}) }),
       newNote: () => { const id = uid(); this.commit(d => d.notes.push({ id, name: 'Untitled note', body: '', log: [{ k: 'created', at: Date.now() }] }), { menu: false, view: { kind: 'note', id }, panel: null }); },
-      importCsv: e => this.readCSV(e),
+      importCsv: e => this.readCSV(e), hasData: [db.tables, db.notes, db.reminders, db.meetings].some(x => x.length),
+      clearAll: () => {
+        if (!confirm('Clear all data?\n\nThis deletes every table, note, reminder and meeting saved in this browser.')) return;
+        try { localStorage.removeItem(KEY + '-backup'); } catch (e) {}
+        this.go('home'); this.commit(d => { d.tables = []; d.notes = []; d.reminders = []; d.meetings = []; }, { draft: {}, full: {} }, 'All data cleared', true);
+      },
       hasToast: !!s.toast, toast: s.toast && s.toast.text, canUndo: !!(s.toast && s.toast.undo),
       undo: () => { const b = s.toast.undo; set({ db: b, saveFailed: this.save(b), toast: null, edit: {} }); }, closeToast: () => set({ toast: null }),
       name: (t || n || {}).name, rename: e => { const val = e.target.value; this.commit(d => { const x = [...d.tables, ...d.notes].find(p => p.id === s.view.id); x.name = val; if (n) this.touchNote(x); else x.renamed = Date.now(); }); },
@@ -884,6 +904,7 @@ class Workspace extends preact.Component {
       const val = (r, k) => k === 'created' ? r.log[0].at : k === 'modified' || k === 'action' ? last(r.log).at : (f => f.type === 'choice' ? f.options.findIndex(o => o.id === r.v[k]) : f.type === 'number' ? Number(r.v[k] || 0) : String(r.v[k] ?? '').toLowerCase())(t.fields.find(f => f.id === k) || t.fields[0]);
       const analysis = s.mode === 'analysis', cut = found.filter(r => Object.entries(s.f).every(([k, x]) => passes(t, r, k, x)));
       const shown = cut.filter(r => !analysis || r.log.some(e => hit(e, s.act, s.range))).sort((a, b) => { const x = val(a, s.sort.key), y = val(b, s.sort.key); return (x < y ? -1 : x > y ? 1 : 0) * s.sort.dir; });
+      const chosen = new Set(s.sel), picked = shown.filter(r => chosen.has(r.id));
       const match = r => analysis ? last(r.log.filter(e => hit(e, s.act, s.range))) : last(r.log);
       const filtered = !!q || Object.entries(s.f).some(([k, x]) => active(kindOf(t, k), x)) || analysis && (s.act !== 'all' || s.range !== 'all');
       const openPop = (kind, key) => e => { const b = e.currentTarget.getBoundingClientRect(); set({ pop: { kind, key, x: Math.max(8, Math.min(b.left, innerWidth - 312)), y: Math.min(b.bottom + 6, Math.max(8, innerHeight - 420)) } }); };
@@ -891,14 +912,17 @@ class Workspace extends preact.Component {
       const base = [...cf.map(f => f.id), 'created', 'modified', 'action'], keys = columnsOf(t), inOrder = a => keys.map(k => a[base.indexOf(k)]);
       const col = (key, label, f) => ({ label, mark: s.sort.key === key ? s.sort.dir > 0 ? '↑' : '↓' : '', aria: s.sort.key === key ? s.sort.dir > 0 ? 'ascending' : 'descending' : 'none', sort: () => set({ sort: { key, dir: s.sort.key === key ? -s.sort.dir : 1 } }), width: 'width:' + widthOf(t, key) + 'px', filter: openPop('filter', key), fcls: 'ico mini' + (active(kindOf(t, key), s.f[key]) ? ' on' : ''), filterLabel: 'Filter ' + label + (active(kindOf(t, key), s.f[key]) ? ', on' : ''), format: openPop('format', key), canFormat: !!f, formatLabel: 'Format ' + label, grip: e => this.resize(e, keys.indexOf(key), key, widthOf(t, key)) });
       Object.assign(v, {
-        toGrid: () => set({ mode: 'grid', ...(s.mode === 'form' ? { panel: null } : {}) }), toBoard: () => set({ mode: 'board', ...(s.mode === 'form' ? { panel: null } : {}) }), toForm: () => set({ mode: 'form', panel: null }), toAnalysis: () => set({ mode: 'analysis', panel: null }), tableWide: 'min-width:' + keys.reduce((n, k) => n + widthOf(t, k), 0) + 'px',
+        toGrid: () => set({ mode: 'grid', ...(s.mode === 'form' ? { panel: null } : {}) }), toBoard: () => set({ mode: 'board', ...(s.mode === 'form' ? { panel: null } : {}) }), toForm: () => set({ mode: 'form', panel: null }), toAnalysis: () => set({ mode: 'analysis', panel: null }), tableWide: 'min-width:' + (40 + keys.reduce((n, k) => n + widthOf(t, k), 0)) + 'px',
+        exportCsv: () => this.exportCSV(t, shown), allOn: picked.length > 0 && picked.length === shown.length, someOn: picked.length > 0 && picked.length < shown.length, allLabel: 'Select all ' + shown.length + ' rows',
+        pickAll: () => set({ sel: picked.length === shown.length ? [] : shown.map(r => r.id) }), hasPicked: picked.length > 0 && s.mode === 'grid', pickedText: picked.length + ' selected', unpick: () => set({ sel: [] }),
+        deletePicked: () => { const ids = new Set(picked.map(r => r.id)); this.editTable(x => { x.rows = x.rows.filter(r => !ids.has(r.id)); }, { sel: [] }, 'Deleted ' + ids.size + (ids.size === 1 ? ' row' : ' rows'), true); },
         more: () => set({ limit: s.limit + 200 }), hasMore: shown.length > s.limit && ['grid', 'analysis'].includes(s.mode), moreText: 'Showing ' + s.limit + ' of ' + shown.length,
         newRow: () => this.openNew(), groupables: choice, groupId: group && group.id, setGroup: e => boardBy(e.target.value), showGroup: s.mode === 'board' && !!group, hasGroup: !!group, noGroup: !group,
         filtered, clear: () => set({ act: 'all', range: 'all', q: '', f: {} }), countText: shown.length + ' of ' + t.rows.length + (t.rows.length === 1 ? ' row' : ' rows'),
         noneYet: !t.rows.length && ['grid', 'analysis'].includes(s.mode), noMatch: !!t.rows.length && !shown.length && ['grid', 'analysis'].includes(s.mode), hasRows: !!shown.length, titleLabel: t.fields[0].label,
         acts: ACTS.map(([id, label]) => ({ label, on: s.act === id, n: cut.filter(r => r.log.some(e => hit(e, id, s.range))).length, pick: () => set({ act: id }) })),
         cols: inOrder([...cf.map(f => col(f.id, f.label || 'Untitled', f)), col('created', 'Created'), col('modified', 'Last modified'), col('action', 'Last action')]),
-        rows: shown.slice(0, s.limit).map(r => ({ title: r.v[t.fields[0].id] || 'Untitled', action: brief(match(r)), when: stamp(match(r).at), editLabel: 'Edit ' + (r.v[t.fields[0].id] || 'Untitled'), cls: p && p.id === r.id ? 'on' : '', open: () => this.openRow(r.id), cells: inOrder([
+        rows: shown.slice(0, s.limit).map(r => ({ title: r.v[t.fields[0].id] || 'Untitled', action: brief(match(r)), when: stamp(match(r).at), editLabel: 'Edit ' + (r.v[t.fields[0].id] || 'Untitled'), cls: p && p.id === r.id || chosen.has(r.id) ? 'on' : '', on: chosen.has(r.id), pick: () => set({ sel: chosen.has(r.id) ? s.sel.filter(x => x !== r.id) : [...s.sel, r.id] }), pickLabel: 'Select ' + (r.v[t.fields[0].id] || 'Untitled'), open: () => this.openRow(r.id), cells: inOrder([
           ...cf.map((f, i) => ({ isTitle: i === 0, isChoice: f.type === 'choice', isPlain: i > 0 && f.type !== 'choice', text: i === 0 ? r.v[f.id] || 'Untitled' : f.type === 'check' ? lab(f, r.v[f.id]) : show(f, r.v[f.id]), tcls: 'link ' + look(f), align: f.fmt && f.fmt.right ? 'right' : '', cls: look(f), chip: chip(f, r.v[f.id]), options: f.options, value: r.v[f.id] ?? '', aria: f.label + ' for ' + r.v[t.fields[0].id], set: e => this.put(r.id, f.id, e.target.value) })),
           { isPlain: true, cls: 'num', text: stamp(r.log[0].at) }, { isPlain: true, cls: 'num', text: stamp(last(r.log).at) }, { isPlain: true, cls: 'mut', text: brief(match(r)) + ', ' + ago(match(r).at) }]) }))
       });
